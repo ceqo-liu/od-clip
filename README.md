@@ -1,6 +1,19 @@
+<div align="center">
+
 # OD Clip
 
-Perekam clip ringan untuk Windows dari Ophelia District.
+**Perekam clip ringan untuk Windows dari Ophelia District.**
+
+Tekan F9, momen terakhir tersimpan. Tanpa akun, feed, dan watermark.
+
+[![Downloads](https://img.shields.io/github/downloads/ceqo-liu/od-clip/total?style=flat-square&color=E11D48)](https://github.com/ceqo-liu/od-clip/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/ceqo-liu/od-clip/build-windows.yml?style=flat-square&label=build)](https://github.com/ceqo-liu/od-clip/actions)
+[![Version](https://img.shields.io/github/v/release/ceqo-liu/od-clip?style=flat-square&color=E11D48)](https://github.com/ceqo-liu/od-clip/releases)
+[![License](https://img.shields.io/github/license/ceqo-liu/od-clip?style=flat-square)](LICENSE)
+
+[**Download OD Clip**](https://github.com/ceqo-liu/od-clip/releases) · Gratis · Open source · Tanpa akun
+
+</div>
 
 OD Clip menyimpan beberapa detik terakhir permainan Anda di memori.
 Tekan satu tombol untuk menyimpan momen yang baru saja terjadi,
@@ -24,6 +37,8 @@ yang tetap berjalan.
   ekspor dengan preset ukuran untuk Discord.
 - **Sumber capture** — deteksi jendela game otomatis, atau kunci
   manual ke jendela/layar tertentu.
+- **Aktivitas Discord** — profil Discord menampilkan game yang
+  sedang dimainkan, dengan keterangan "with OD Clip".
 - **Bahasa** — Bahasa Indonesia (bawaan) dan Inggris.
 - **Tema** — Crimson, hitam-merah khas Ophelia District.
 
