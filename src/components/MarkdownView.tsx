@@ -90,7 +90,7 @@ const HAS_CYRILLIC = /[А-Яа-яЁё]/;
  */
 export function selectReleaseNotesForLanguage(
   source: string,
-  language: string
+  _language: string
 ): string {
   const normalized = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
   const lines = normalized.split("\n");

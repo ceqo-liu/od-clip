@@ -18,7 +18,7 @@ export function formatTimePrecise(seconds: number): string {
     .padStart(2, "0")}.${tenths}`;
 }
 
-export function formatBytes(bytes: number, lang: AppLanguage = "en"): string {
+export function formatBytes(bytes: number, _lang: AppLanguage = "en"): string {
   const units =
     ["B", "KB", "MB", "GB", "TB"];
   if (!Number.isFinite(bytes) || bytes <= 0) return `0 ${units[2]}`;
@@ -32,7 +32,7 @@ export function formatBytes(bytes: number, lang: AppLanguage = "en"): string {
   return `${val.toFixed(precision)} ${units[idx]}`;
 }
 
-export function formatBytesCompact(bytes: number, lang: AppLanguage = "en"): string {
+export function formatBytesCompact(bytes: number, _lang: AppLanguage = "en"): string {
   const units =
     ["B", "KB", "MB", "GB", "TB"];
   if (!Number.isFinite(bytes) || bytes <= 0) return `0 ${units[2]}`;
