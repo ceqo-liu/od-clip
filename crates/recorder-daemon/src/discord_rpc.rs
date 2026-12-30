@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 /// Discord Application ID for OD Clip (public identifier, not a secret).
 /// Create the application at https://discord.com/developers/applications
 /// and upload the dice icon as a Rich Presence asset named `odclip`.
-pub const DISCORD_CLIENT_ID: &str = "";
+pub const DISCORD_CLIENT_ID: &str = "1587843447740694671";
 
 const DOWNLOAD_URL: &str = "https://github.com/ceqo-liu/od-clip/releases";
 
