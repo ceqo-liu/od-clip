@@ -1,78 +1,77 @@
 # OD Clip
 
-**Clip momen terakhir, tanpa aplikasi berat yang ikut nongkrong.**
+Perekam clip ringan untuk Windows dari Ophelia District.
 
-OD Clip adalah perekam clip ringan untuk Windows dari Ophelia District.
-Ia menyimpan beberapa detik terakhir permainanmu di memori, jadi saat
-momen bagus baru saja lewat, satu tombol cukup untuk menyimpannya —
-tanpa harus merekam dari awal dan tanpa akun, feed, atau watermark.
+OD Clip menyimpan beberapa detik terakhir permainan Anda di memori.
+Tekan satu tombol untuk menyimpan momen yang baru saja terjadi,
+tanpa merekam dari awal. Tidak ada akun, feed, iklan, telemetri,
+atau watermark. Semua clip tersimpan lokal di komputer Anda.
 
-Dibuat untuk PC dan laptop spek pas-pasan: encoder hardware GPU yang
-kerja, bukan CPU, dan jendela aplikasinya boleh ditutup total selagi
-main. Yang tinggal hanya perekam kecil di tray.
+Aplikasi dirancang untuk perangkat berspesifikasi terbatas:
+encoding menggunakan hardware GPU, dan jendela aplikasi dapat
+ditutup sepenuhnya selama bermain. Hanya perekam di system tray
+yang tetap berjalan.
 
-## Yang bisa dilakukan
+## Fitur
 
-- **Instant replay** — tekan `F9`, detik-detik terakhir tersimpan jadi
-  clip. Panjang buffer bisa diatur dari 15 detik sampai 5 menit.
-- **Rekam sesi penuh** — `F10` untuk mulai/berhenti merekam sesi
-  panjang, `F8` untuk menandai momen di tengah rekaman.
-- **Audio game + mikrofon** — bisa dicampur atau dipisah jadi track
-  sendiri-sendiri, lengkap dengan peredam noise mikrofon.
-- **Editor clip bawaan** — potong awal/akhir, atur volume per track,
-  lalu ekspor dengan preset ukuran siap kirim ke Discord.
-- **Deteksi game otomatis** — perekaman mengikuti jendela game yang
-  sedang aktif, atau kunci manual ke satu jendela/layar.
-- **Bahasa Indonesia** sebagai bahasa bawaan, Inggris juga tersedia.
-- **Tema Crimson** hitam-merah khas Ophelia District.
+- **Instant replay** — `F9` menyimpan detik-detik terakhir sebagai
+  clip. Durasi buffer dapat diatur dari 15 detik hingga 5 menit.
+- **Perekaman sesi** — `F10` memulai dan menghentikan perekaman
+  sesi penuh. `F8` menandai momen selama perekaman.
+- **Audio** — audio game dan mikrofon dapat dicampur atau dipisah
+  ke track tersendiri, dengan peredam noise mikrofon.
+- **Editor** — pemotongan clip, pengaturan volume per track, dan
+  ekspor dengan preset ukuran untuk Discord.
+- **Sumber capture** — deteksi jendela game otomatis, atau kunci
+  manual ke jendela/layar tertentu.
+- **Bahasa** — Bahasa Indonesia (bawaan) dan Inggris.
+- **Tema** — Crimson, hitam-merah khas Ophelia District.
 
-Yang sengaja tidak ada: akun, upload cloud, feed sosial, iklan,
-telemetri, watermark, dan fitur berbayar yang dikunci. Clip kamu
-tinggal di komputermu, di folder `Videos\OD Clip`.
+## Penggunaan
 
-## Cara pakai
+1. Unduh installer dari halaman **Releases**, atau artifact build
+   terbaru di tab **Actions**. Installer belum ditandatangani;
+   apabila Windows SmartScreen memberi peringatan, pilih
+   *More info → Run anyway*.
+2. Buka OD Clip dan atur kualitas serta hotkey. Tutup jendela
+   aplikasi; perekam tetap siaga di system tray.
+3. Tekan `F9` untuk menyimpan clip. Clip tersimpan di
+   `Videos\OD Clip`.
+4. Buka kembali OD Clip untuk meninjau, memotong, dan mengekspor
+   clip.
 
-1. Download installer dari halaman **Releases** (atau artifact build
-   terbaru di tab **Actions**), lalu install seperti biasa.
-   Windows SmartScreen mungkin memberi peringatan karena installer
-   belum ditandatangani — pilih *More info → Run anyway*.
-2. Buka OD Clip sekali untuk mengatur kualitas dan hotkey, lalu
-   tutup jendelanya. Perekam tetap siaga di tray.
-3. Main seperti biasa. Momen bagus lewat? Tekan `F9`.
-4. Buka lagi OD Clip untuk melihat, memotong, dan mengekspor clip.
+Untuk GPU terintegrasi, mulai dari 720p–1080p, 30–60 FPS,
+encoder H.264. Naikkan kualitas secara bertahap selama performa
+game tetap stabil.
 
-Saran untuk laptop GPU terintegrasi (mis. Radeon Vega): mulai dari
-720p–1080p, 30–60 FPS, encoder H.264, dan naikkan pelan-pelan
-selama FPS game tetap nyaman.
+## Build dari Source
 
-## Build dari source
-
-Butuh Node.js 22 dan Rust stable di Windows.
+Membutuhkan Node.js 22 dan Rust stable di Windows.
 
 ```powershell
-./scripts/restore-assets.ps1   # kembalikan ikon & suara dari assets-b64/
+./scripts/restore-assets.ps1
 npm ci
 npx tauri build --bundles nsis
 ```
 
-Ikon dan suara preset disimpan sebagai teks base64 di `assets-b64/`
-supaya repo ini bisa dipush lewat tooling teks; script di atas
-mengembalikannya jadi file biner asli. FFmpeg/ffprobe sidecar perlu
-ditaruh di `src-tauri/binaries/` sebelum build rilis — lihat workflow
-`.github/workflows/build-windows.yml` untuk contoh otomatisnya.
+Ikon dan suara preset disimpan sebagai teks base64 di
+`assets-b64/`; script di atas mengembalikannya ke bentuk biner.
+FFmpeg dan ffprobe sidecar harus ditempatkan di
+`src-tauri/binaries/` sebelum build rilis. Lihat
+`.github/workflows/build-windows.yml` untuk proses otomatisnya.
 
 ## Status
 
-Alpha, versi 0.1.0. Dipakai dan diuji di laptop Ryzen 7 5700U /
-Radeon Vega 8 / RAM 8 GB. Laporan bug dan saran fitur diterima lewat
+Alpha, versi 0.1.0. Diuji pada Ryzen 7 5700U, Radeon Vega 8,
+RAM 8 GB. Laporan bug dan usulan fitur dapat disampaikan melalui
 Issues.
 
-## Kredit & lisensi
+## Kredit dan Lisensi
 
-OD Clip adalah fork dari [iKoch](https://github.com/its-lemon/iKoch)
-karya its-lemon, dengan rebrand, bahasa Indonesia, dan penyesuaian
-untuk Ophelia District. Terima kasih untuk fondasi perekamnya yang
-ringan.
+OD Clip merupakan fork dari
+[iKoch](https://github.com/its-lemon/iKoch) karya its-lemon,
+dengan rebrand, Bahasa Indonesia, dan penyesuaian untuk
+Ophelia District.
 
-Dirilis di bawah lisensi MIT — lihat [LICENSE](LICENSE).
+Dirilis di bawah lisensi MIT. Lihat [LICENSE](LICENSE).
 OD Clip tidak berafiliasi dengan Medal.tv.
