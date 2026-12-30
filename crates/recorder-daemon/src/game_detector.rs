@@ -46,6 +46,8 @@ const BUILTIN_GAME_EXES: &[&str] = &[
     "r5apex.exe",
     "overwatch.exe",
     "gta5.exe",
+    "fivem.exe",
+    "robloxplayerbeta.exe",
     "rdr2.exe",
     "minecraft.exe",
     "javaw.exe",
@@ -119,9 +121,13 @@ pub fn classify_executable(
     }
 
     if cfg.use_builtin_game_list
-        && BUILTIN_GAME_EXES
+        && (BUILTIN_GAME_EXES
             .iter()
             .any(|b| normalize_proc_stem(b) == stem)
+            // FiveM game process carries a build number, e.g.
+            // FiveM_b2944_GTAProcess.exe.
+            || stem.starts_with("fivem_")
+            || stem.starts_with("fivem-"))
     {
         return Some(pretty_game_name(&lower));
     }
@@ -134,6 +140,10 @@ pub fn classify_executable(
 }
 
 fn pretty_game_name(exe_lower: &str) -> String {
+    let stem = normalize_proc_stem(exe_lower);
+    if stem.starts_with("fivem_") || stem.starts_with("fivem-") {
+        return "FiveM".to_string();
+    }
     if let Some(known) = lookup_builtin_game_title(exe_lower) {
         return known.to_string();
     }
@@ -153,6 +163,8 @@ fn lookup_builtin_game_title(exe_lower: &str) -> Option<&'static str> {
         "r5apex" => Some("Apex Legends"),
         "overwatch" => Some("Overwatch 2"),
         "gta5" => Some("Grand Theft Auto V"),
+        "fivem" => Some("FiveM"),
+        "robloxplayerbeta" => Some("Roblox"),
         "rdr2" => Some("Red Dead Redemption 2"),
         "minecraft" | "javaw" => Some("Minecraft"),
         "bg3" | "bg3_dx11" => Some("Baldur's Gate 3"),

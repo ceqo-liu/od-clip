@@ -42,7 +42,7 @@ export interface ThemePresetMeta {
 export const THEME_PRESETS: ThemePresetMeta[] = [
   {
     id: "ikoch_dark",
-    name: "iKoch Classic",
+    name: "Indigo",
     descEn: "Dark graphite & indigo",
     bgApp: "#080A0F",
     bgPanel: "#0D1018",
