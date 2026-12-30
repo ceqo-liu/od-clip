@@ -8,7 +8,8 @@
 
 Tekan F9, momen terakhir tersimpan. Tanpa akun, feed, dan watermark.
 
-<img src="https://github.com/user-attachments/assets/da5d183e-7ad1-493e-b9d2-7509a7aec7fb" width="900" alt="Editor OD Clip">
+<img width="1229" height="777" alt="image" src="https://github.com/user-attachments/assets/56213e93-f9e5-4226-866c-3502ba450ebf" />
+
 
 [![Downloads](https://img.shields.io/github/downloads/ceqo-liu/od-clip/total?style=flat-square&color=E11D48)](https://github.com/ceqo-liu/od-clip/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/ceqo-liu/od-clip/build-windows.yml?style=flat-square&label=build)](https://github.com/ceqo-liu/od-clip/actions)
