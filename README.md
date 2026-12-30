@@ -12,6 +12,7 @@ Tekan F9, momen terakhir tersimpan. Tanpa akun, feed, dan watermark.
 [![License](https://img.shields.io/github/license/ceqo-liu/od-clip?style=flat-square)](LICENSE)
 
 [**Download OD Clip**](https://github.com/ceqo-liu/od-clip/releases) · Gratis · Open source · Tanpa akun
+<img width="1229" height="777" alt="image" src="https://github.com/user-attachments/assets/da5d183e-7ad1-493e-b9d2-7509a7aec7fb" />
 
 </div>
 
