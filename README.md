@@ -1,5 +1,6 @@
 <div align="center">
-<img width="512" height="512" alt="image" src="https://github.com/user-attachments/assets/67ba0bcc-1857-4555-ba88-38a1748a0f2b" />
+
+<img src="https://github.com/user-attachments/assets/67ba0bcc-1857-4555-ba88-38a1748a0f2b" width="96" alt="OD Clip">
 
 # OD Clip
 
@@ -7,9 +8,7 @@
 
 Tekan F9, momen terakhir tersimpan. Tanpa akun, feed, dan watermark.
 
-<img width="1229" height="777" alt="image" src="https://github.com/user-attachments/assets/da5d183e-7ad1-493e-b9d2-7509a7aec7fb" />
-
-</div>
+<img src="https://github.com/user-attachments/assets/da5d183e-7ad1-493e-b9d2-7509a7aec7fb" width="900" alt="Editor OD Clip">
 
 [![Downloads](https://img.shields.io/github/downloads/ceqo-liu/od-clip/total?style=flat-square&color=E11D48)](https://github.com/ceqo-liu/od-clip/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/ceqo-liu/od-clip/build-windows.yml?style=flat-square&label=build)](https://github.com/ceqo-liu/od-clip/actions)
@@ -17,6 +16,8 @@ Tekan F9, momen terakhir tersimpan. Tanpa akun, feed, dan watermark.
 [![License](https://img.shields.io/github/license/ceqo-liu/od-clip?style=flat-square)](LICENSE)
 
 [**Download OD Clip**](https://github.com/ceqo-liu/od-clip/releases) · Gratis · Open source · Tanpa akun
+
+</div>
 
 OD Clip menyimpan beberapa detik terakhir permainan Anda di memori.
 Tekan satu tombol untuk menyimpan momen yang baru saja terjadi,
