@@ -84,28 +84,28 @@ pub fn ikoch_cache_root_dir() -> PathBuf {
     if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
         let trimmed = local_app_data.trim();
         if !trimmed.is_empty() {
-            return PathBuf::from(trimmed).join("OD Clip").join("cache");
+            return PathBuf::from(trimmed).join("OD-Clip").join("cache");
         }
     }
     if let Ok(app_data) = std::env::var("APPDATA") {
         let trimmed = app_data.trim();
         if !trimmed.is_empty() {
-            return PathBuf::from(trimmed).join("OD Clip").join("cache");
+            return PathBuf::from(trimmed).join("OD-Clip").join("cache");
         }
     }
     if let Ok(xdg_cache) = std::env::var("XDG_CACHE_HOME") {
         let trimmed = xdg_cache.trim();
         if !trimmed.is_empty() {
-            return PathBuf::from(trimmed).join("OD Clip").join("cache");
+            return PathBuf::from(trimmed).join("OD-Clip").join("cache");
         }
     }
     if let Ok(home) = std::env::var("HOME") {
         let trimmed = home.trim();
         if !trimmed.is_empty() {
-            return PathBuf::from(trimmed).join(".cache").join("OD Clip").join("cache");
+            return PathBuf::from(trimmed).join(".cache").join("OD-Clip").join("cache");
         }
     }
-    std::env::temp_dir().join("OD Clip").join("cache")
+    std::env::temp_dir().join("OD-Clip").join("cache")
 }
 
 /// Resolves the directory where `.json` clip sidecars are stored out-of-band (`%LOCALAPPDATA%\iKoch\cache\metadata`).

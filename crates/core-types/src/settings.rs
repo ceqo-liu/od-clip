@@ -946,7 +946,7 @@ pub struct StorageSettings {
 impl Default for StorageSettings {
     fn default() -> Self {
         Self {
-            output_dir: PathBuf::from("OD Clip"),
+            output_dir: PathBuf::from("OD-Clip"),
             temp_dir: crate::metadata::ikoch_temp_dir(),
             auto_remux_fmp4: true,
             max_storage_gb: None,

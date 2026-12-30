@@ -36,7 +36,7 @@ yang tetap berjalan.
 2. Buka OD Clip dan atur kualitas serta hotkey. Tutup jendela
    aplikasi; perekam tetap siaga di system tray.
 3. Tekan `F9` untuk menyimpan clip. Clip tersimpan di
-   `Videos\OD Clip`.
+   `Videos\OD-Clip`.
 4. Buka kembali OD Clip untuk meninjau, memotong, dan mengekspor
    clip.
 

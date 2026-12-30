@@ -145,16 +145,16 @@ impl AppState {
 #[must_use]
 pub fn resolve_settings_path() -> PathBuf {
     if let Ok(appdata) = std::env::var("APPDATA") {
-        PathBuf::from(appdata).join("OD Clip").join("settings.json")
+        PathBuf::from(appdata).join("OD-Clip").join("settings.json")
     } else if let Ok(xdg_cfg) = std::env::var("XDG_CONFIG_HOME") {
-        PathBuf::from(xdg_cfg).join("OD Clip").join("settings.json")
+        PathBuf::from(xdg_cfg).join("OD-Clip").join("settings.json")
     } else if let Ok(home) = std::env::var("HOME") {
         PathBuf::from(home)
             .join(".config")
-            .join("OD Clip")
+            .join("OD-Clip")
             .join("settings.json")
     } else {
-        PathBuf::from("OD Clip").join("settings.json")
+        PathBuf::from("OD-Clip").join("settings.json")
     }
 }
 
@@ -162,7 +162,7 @@ pub fn resolve_settings_path() -> PathBuf {
 #[must_use]
 pub fn resolve_legacy_settings_paths() -> Vec<PathBuf> {
     let base = std::env::var("APPDATA").ok().map(PathBuf::from);
-    ["iKoch", "Ferrix", "RustClip"]
+    ["OD Clip", "iKoch", "Ferrix", "RustClip"]
         .into_iter()
         .map(|folder| match &base {
             Some(appdata) => appdata.join(folder).join("settings.json"),
@@ -220,7 +220,7 @@ pub fn load_or_init_settings(settings_path: &Path) -> AppSettings {
         .to_string_lossy()
         .replace('/', "\\")
         .to_ascii_lowercase();
-    if ["\\ikoch\\", "\\ferrix\\", "\\rustclip\\"]
+    if ["\\od clip\\", "\\ikoch\\", "\\ferrix\\", "\\rustclip\\"]
         .iter()
         .any(|legacy| temp_norm.contains(legacy))
     {
@@ -234,10 +234,10 @@ pub fn load_or_init_settings(settings_path: &Path) -> AppSettings {
         .map(|name| name.to_string_lossy().to_ascii_lowercase());
     if matches!(
         output_name.as_deref(),
-        Some("ikoch" | "ferrix" | "rustclip")
+        Some("od clip" | "ikoch" | "ferrix" | "rustclip")
     ) {
         if let Some(parent) = settings.storage.output_dir.parent() {
-            let new_output = parent.join("OD Clip");
+            let new_output = parent.join("OD-Clip");
             if settings.storage.output_dir.exists() && !new_output.exists() {
                 let _ = fs::rename(&settings.storage.output_dir, &new_output);
             }
