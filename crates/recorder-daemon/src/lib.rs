@@ -5,6 +5,7 @@
 //! - Persistent `.json` sidecars (`ClipMetadata`) & Storage Quota eviction protecting favorites/edits
 
 pub mod daemon;
+pub mod discord_rpc;
 pub mod game_detector;
 #[cfg(target_os = "linux")]
 pub mod gsr_linux;

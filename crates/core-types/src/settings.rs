@@ -173,10 +173,17 @@ impl Default for UiSettings {
 /// Root persistent settings persisted to disk and synced with the Tauri UI.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
+fn default_true() -> bool {
+    true
+}
+
 pub struct AppSettings {
     pub schema_version: u32,
     pub launch_at_startup: bool,
     pub check_updates_on_startup: bool,
+    /// Show "Playing <game> — with OD Clip" on the user's Discord profile.
+    #[serde(default = "default_true")]
+    pub discord_activity_enabled: bool,
     pub language: AppLanguage,
     pub theme: AppTheme,
     pub custom_theme: CustomThemeColors,
@@ -198,6 +205,7 @@ impl Default for AppSettings {
             schema_version: SETTINGS_SCHEMA_VERSION,
             launch_at_startup: false,
             check_updates_on_startup: false,
+            discord_activity_enabled: true,
             language: AppLanguage::Id,
             theme: AppTheme::CrimsonPro,
             custom_theme: CustomThemeColors::default(),

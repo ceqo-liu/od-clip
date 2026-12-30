@@ -3,6 +3,7 @@
 //! replay ring buffer / fMP4 disk session writer (`core-mux`), game auto-detection,
 //! global hotkeys, `rodio` sound notifications, JSON sidecars, and storage quota eviction.
 
+use crate::discord_rpc::DiscordActivity;
 use crate::game_detector::{GameDetectionTransition, GameDetector};
 use crate::hotkeys::{GlobalHotkeyService, HotkeyAction, HotkeyPress};
 use crate::sounds::SoundCuePlayer;
@@ -441,6 +442,7 @@ struct DaemonRuntime {
     pending_session_start: bool,
     privacy_mode: bool,
     active_game: Option<DetectedGameInfo>,
+    discord_activity: DiscordActivity,
     active_session: Option<ActiveSessionTracker>,
     recent_replay_markers: VecDeque<StampedReplayMarker>,
     video_capture: Option<ActiveVideoCapture>,
@@ -1548,6 +1550,16 @@ impl DaemonRuntime {
                     || new_settings.replay_buffer.enabled;
         }
 
+        if new_settings.discord_activity_enabled != self.settings.discord_activity_enabled {
+            self.discord_activity
+                .set_enabled(new_settings.discord_activity_enabled);
+            if new_settings.discord_activity_enabled {
+                self.discord_activity.set_game(
+                    self.active_game.as_ref().map(|g| g.display_name.clone()),
+                );
+            }
+        }
+
         let target_to_switch = new_settings.capture.target.clone();
         self.settings = new_settings.clone();
         *self.settings_lock.write() = new_settings;
@@ -1930,6 +1942,7 @@ fn run_coordinator_loop(
         None
     };
 
+    let discord_activity_enabled = initial_settings.discord_activity_enabled;
     let mut rt = DaemonRuntime {
         game_detector: GameDetector::new(initial_settings.capture.games.clone()),
         settings: initial_settings,
@@ -1954,6 +1967,7 @@ fn run_coordinator_loop(
         pending_session_start: false,
         privacy_mode: false,
         active_game: None,
+        discord_activity: DiscordActivity::spawn(discord_activity_enabled),
         active_session: None,
         recent_replay_markers: VecDeque::new(),
         video_capture: None,
@@ -2074,6 +2088,8 @@ fn run_coordinator_loop(
                     GameDetectionTransition::Detected(game) => {
                         info!("Game detected: {} ({})", game.display_name, game.executable_name);
                         let pid = game.process_id;
+                        rt.discord_activity
+                            .set_game(Some(game.display_name.clone()));
                         rt.active_game = Some(game.clone());
                         if let Some(a) = &rt.audio {
                             a.set_target_process_id(Some(pid));
@@ -2088,6 +2104,7 @@ fn run_coordinator_loop(
                     GameDetectionTransition::Lost(exe) => {
                         info!("Tracked game exited or unfocused beyond grace period: {}", exe);
                         rt.active_game = None;
+                        rt.discord_activity.set_game(None);
                         if let Some(a) = &rt.audio {
                             a.set_target_process_id(None);
                         }

@@ -669,6 +669,8 @@ export const en = {
     currentVersionLabel: "Current version",
     autoCheckUpdates: "Check for updates on startup",
     checkUpdatesBtn: "Check for Updates",
+    discordActivityLabel: "Show Discord activity",
+    discordActivityHint: "Shows \"Playing <game> — with OD Clip\" on your Discord profile while a game is detected.",
     checkingUpdates: "Checking...",
     upToDate: "You are on the latest version",
     updateAvailable: "Update available",

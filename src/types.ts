@@ -297,6 +297,7 @@ export interface AppSettings {
   schema_version: number;
   launch_at_startup: boolean;
   check_updates_on_startup: boolean;
+  discord_activity_enabled: boolean;
   language: AppLanguage;
   theme: AppTheme;
   custom_theme: CustomThemeColors;

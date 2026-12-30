@@ -3749,6 +3749,20 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
               </section>
 
               <section className={sectionCls}>
+                <ToggleSwitch
+                  checked={draft.discord_activity_enabled}
+                  onChange={(v) =>
+                    updateImmediate((p) => ({
+                      ...p,
+                      discord_activity_enabled: v,
+                    }))
+                  }
+                  label={t.settings.discordActivityLabel}
+                  hint={t.settings.discordActivityHint}
+                />
+              </section>
+
+              <section className={sectionCls}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Download className="h-4 w-4 text-[var(--accent-hover)]" />

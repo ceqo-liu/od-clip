@@ -671,6 +671,8 @@ export const id: Translations = {
     currentVersionLabel: "Versi saat ini",
     autoCheckUpdates: "Periksa pembaruan saat mulai",
     checkUpdatesBtn: "Periksa Pembaruan",
+    discordActivityLabel: "Tampilkan aktivitas Discord",
+    discordActivityHint: "Menampilkan \"Playing <game> — with OD Clip\" di profil Discord Anda saat game terdeteksi.",
     checkingUpdates: "Memeriksa...",
     upToDate: "Anda menggunakan versi terbaru",
     updateAvailable: "Pembaruan tersedia",
