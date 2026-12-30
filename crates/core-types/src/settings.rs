@@ -170,13 +170,13 @@ impl Default for UiSettings {
     }
 }
 
-/// Root persistent settings persisted to disk and synced with the Tauri UI.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
 fn default_true() -> bool {
     true
 }
 
+/// Root persistent settings persisted to disk and synced with the Tauri UI.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppSettings {
     pub schema_version: u32,
     pub launch_at_startup: bool,
