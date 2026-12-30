@@ -211,6 +211,41 @@ pub fn load_or_init_settings(settings_path: &Path) -> AppSettings {
         settings.language = AppLanguage::Id;
     }
 
+    // OD Clip brand: rewrite legacy iKoch/Ferrix/RustClip folders left in
+    // migrated settings (cache temp dir and the default Videos output).
+    let mut migrated_brand_paths = false;
+    let temp_norm = settings
+        .storage
+        .temp_dir
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    if ["\\ikoch\\", "\\ferrix\\", "\\rustclip\\"]
+        .iter()
+        .any(|legacy| temp_norm.contains(legacy))
+    {
+        settings.storage.temp_dir = core_types::ikoch_temp_dir();
+        migrated_brand_paths = true;
+    }
+    let output_name = settings
+        .storage
+        .output_dir
+        .file_name()
+        .map(|name| name.to_string_lossy().to_ascii_lowercase());
+    if matches!(
+        output_name.as_deref(),
+        Some("ikoch" | "ferrix" | "rustclip")
+    ) {
+        if let Some(parent) = settings.storage.output_dir.parent() {
+            let new_output = parent.join("OD Clip");
+            if settings.storage.output_dir.exists() && !new_output.exists() {
+                let _ = fs::rename(&settings.storage.output_dir, &new_output);
+            }
+            settings.storage.output_dir = new_output;
+            migrated_brand_paths = true;
+        }
+    }
+
     // Resolve default relative output_dir to user's Videos folder so desktop shortcuts & Program Files launches work.
     if settings.storage.output_dir.is_relative() {
         let base = std::env::var("USERPROFILE")
@@ -261,7 +296,7 @@ pub fn load_or_init_settings(settings_path: &Path) -> AppSettings {
 
     settings.normalize();
 
-    if had_existing && (migrated_temp || migrated_from_legacy) {
+    if had_existing && (migrated_temp || migrated_from_legacy || migrated_brand_paths) {
         if let Some(parent) = settings_path.parent() {
             let _ = fs::create_dir_all(parent);
         }
