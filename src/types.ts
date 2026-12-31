@@ -368,6 +368,15 @@ export interface AudioTrackMetadata {
   cached_audio_path: string | null;
 }
 
+export interface ScreenshotInfo {
+  name: string;
+  path: string;
+  created_at: string;
+  file_size_bytes: number;
+  width: number;
+  height: number;
+}
+
 export interface ClipMetadata {
   id: string;
   title: string;
