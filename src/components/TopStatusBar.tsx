@@ -94,6 +94,7 @@ export function TopStatusBar({
     save_clip: "F9",
     toggle_session: "F10",
     add_bookmark: "F8",
+    screenshot: "F7",
     toggle_mic_mute: "Ctrl+Shift+M",
     toggle_privacy_mode: "Ctrl+Shift+P",
   };
