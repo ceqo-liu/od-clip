@@ -1,7 +1,7 @@
 //! Clip/session sidecar metadata, bookmarks, gallery filters, and offline edit requests.
 
 use crate::packet::TrackKind;
-use crate::settings::VideoCodec;
+use crate::settings::{VideoCodec, VideoOverlayMode};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -49,6 +49,19 @@ pub struct AudioTrackMetadata {
     pub cached_audio_path: Option<PathBuf>,
 }
 
+/// One gaming-key or mouse-button transition recorded for the video overlay.
+/// `timestamp_sec` is relative to the start of the clip/session video.
+/// Only a fixed set of gaming keys is ever recorded (never typed text).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct InputEvent {
+    /// Key id: `W`, `A`, `S`, `D`, `Q`, `E`, `R`, `F`, `G`, `Shift`, `Ctrl`,
+    /// `Space`, `Tab`, `1`..=`5`, `Up`, `Down`, `Left`, `Right`,
+    /// `MouseLeft`, `MouseRight`, `MouseMiddle`.
+    pub key: String,
+    pub pressed: bool,
+    pub timestamp_sec: f64,
+}
+
 /// Persistent `.json` sidecar schema stored inside system cache (`%LOCALAPPDATA%\RustClip\cache\metadata`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ClipMetadata {
@@ -70,6 +83,9 @@ pub struct ClipMetadata {
     pub video_bitrate_kbps: u32,
     pub audio_tracks: Vec<AudioTrackMetadata>,
     pub markers: Vec<SessionMarker>,
+    /// Keyboard/mouse overlay events (empty when the overlay was off).
+    #[serde(default)]
+    pub input_events: Vec<InputEvent>,
     #[serde(alias = "is_favorite")]
     pub favorite: bool,
     #[serde(default)]
@@ -240,6 +256,11 @@ pub struct TrimRequest {
     /// `[start_sec..end_sec]`; contiguous segments are merged into one trim.
     #[serde(default)]
     pub segments: Vec<SegmentRange>,
+    /// Keyboard/mouse overlay events to burn into the export (empty = none).
+    #[serde(default)]
+    pub input_events: Vec<InputEvent>,
+    #[serde(default)]
+    pub video_overlay_mode: Option<VideoOverlayMode>,
 }
 
 /// Target size presets for the "Compress for Discord" FFmpeg workflow.
@@ -485,6 +506,11 @@ pub struct AdvancedExportRequest {
     pub export_gif: bool,
     pub subclip_from_session: bool,
     pub discord_webhook_url: Option<String>,
+    /// Keyboard/mouse overlay events to burn into the export (empty = none).
+    #[serde(default)]
+    pub input_events: Vec<InputEvent>,
+    #[serde(default)]
+    pub video_overlay_mode: Option<VideoOverlayMode>,
 }
 
 /// Request to extract a full-resolution `PNG` still frame from a clip via FFmpeg sidecar.
