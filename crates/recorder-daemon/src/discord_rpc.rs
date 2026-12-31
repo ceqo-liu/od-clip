@@ -86,6 +86,7 @@ fn publish(conn: &mut Option<Pipe>, enabled: bool, game: Option<&str>, started_a
     let activity = if enabled {
         game.map(|name| {
             serde_json::json!({
+                "type": 0,
                 "details": name,
                 "state": "with OD Clip",
                 "timestamps": { "start": started_at },
