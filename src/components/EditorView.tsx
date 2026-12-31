@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowLeftToLine,
+  ArrowRightToLine,
   ClipboardCopy,
   Copy,
   Film,
@@ -9,12 +11,18 @@ import {
   Minimize2,
   Pause,
   Play,
+  Plus,
+  Redo2,
   RefreshCw,
   RotateCcw,
   Scissors,
   SlidersHorizontal,
+  Trash2,
+  Undo2,
   Volume2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   api,
@@ -223,6 +231,7 @@ export function EditorView({
 
   const [segments, setSegments] = useState<SegmentRange[]>([]);
   const [selectedSegmentIdx, setSelectedSegmentIdx] = useState(0);
+  const [timelineZoom, setTimelineZoom] = useState(1);
 
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [fadeInSec, setFadeInSec] = useState(0);
@@ -946,6 +955,56 @@ export function EditorView({
     t.editor.cannotDeleteLastMsg,
     t.editor.cannotDeleteLastTitle,
   ]);
+
+
+  const handleSetSegmentStart = useCallback(() => {
+    const seg = segments[selectedSegmentIdx];
+    if (!seg) return;
+    pushUndoSnapshot();
+    const clamped = Math.min(Math.max(0, currentTime), seg.end_sec - 0.15);
+    setSegments(
+      segments.map((sg, idx) =>
+        idx === selectedSegmentIdx
+          ? { ...sg, start_sec: Number(clamped.toFixed(2)) }
+          : sg
+      )
+    );
+  }, [currentTime, pushUndoSnapshot, segments, selectedSegmentIdx]);
+
+  const handleSetSegmentEnd = useCallback(() => {
+    const seg = segments[selectedSegmentIdx];
+    if (!seg) return;
+    pushUndoSnapshot();
+    const clamped = Math.max(
+      seg.start_sec + 0.15,
+      Math.min(durationSec, currentTime)
+    );
+    setSegments(
+      segments.map((sg, idx) =>
+        idx === selectedSegmentIdx
+          ? { ...sg, end_sec: Number(clamped.toFixed(2)) }
+          : sg
+      )
+    );
+  }, [currentTime, durationSec, pushUndoSnapshot, segments, selectedSegmentIdx]);
+
+  const handleAddSegment = useCallback(() => {
+    pushUndoSnapshot();
+    const start = Math.min(
+      Math.max(0, currentTime),
+      Math.max(0, durationSec - 0.5)
+    );
+    const end = Math.min(durationSec, start + Math.min(5, durationSec - start));
+    const next = [
+      ...segments,
+      {
+        start_sec: Number(start.toFixed(2)),
+        end_sec: Number(end.toFixed(2)),
+      },
+    ].sort((a, b) => a.start_sec - b.start_sec);
+    setSegments(next);
+    setSelectedSegmentIdx(next.length - 1);
+  }, [currentTime, durationSec, pushUndoSnapshot, segments]);
 
   // Keyboard shortcuts: Space = Play/Pause, F = Fullscreen, S = Split, Del/Backspace = Remove segment, Ctrl+Z/Y = Undo/Redo, ←/→ = Seek
   useEffect(() => {
@@ -1912,6 +1971,65 @@ export function EditorView({
             </div>
           </div>
 
+          {/* Icon toolbar */}
+          <div className="flex shrink-0 items-center gap-0.5 rounded-xl bg-black/40 px-2 py-1.5 ring-1 ring-white/[0.06]">
+            {(
+              [
+                { icon: Undo2, title: t.timeline.undoHint, onClick: handleUndo, disabled: undoStack.length === 0 },
+                { icon: Redo2, title: t.timeline.redoHint, onClick: handleRedo, disabled: redoStack.length === 0 },
+                { icon: Scissors, title: t.timeline.splitHint, onClick: handleSplitAtPlayhead, disabled: false },
+                { icon: ArrowLeftToLine, title: t.timeline.setInHint, onClick: handleSetSegmentStart, disabled: segments.length === 0 },
+                { icon: ArrowRightToLine, title: t.timeline.setOutHint, onClick: handleSetSegmentEnd, disabled: segments.length === 0 },
+                { icon: Plus, title: t.timeline.addSegmentHint, onClick: handleAddSegment, disabled: false },
+                { icon: Trash2, title: t.timeline.deleteSegmentHint, onClick: handleDeleteSelectedSegment, disabled: segments.length <= 1 },
+              ] as const
+            ).map(({ icon: Icon, title, onClick, disabled }) => (
+              <button
+                key={title}
+                type="button"
+                title={title}
+                aria-label={title}
+                disabled={disabled}
+                onClick={onClick}
+                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-300"
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+            <span className="mx-1 h-4 w-px bg-white/10" />
+            <button
+              type="button"
+              title={t.timeline.zoomOutHint}
+              aria-label={t.timeline.zoomOutHint}
+              disabled={timelineZoom <= 1}
+              onClick={() => setTimelineZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <span className="w-7 text-center font-mono text-[11px] text-slate-400">{timelineZoom}x</span>
+            <button
+              type="button"
+              title={t.timeline.zoomInHint}
+              aria-label={t.timeline.zoomInHint}
+              disabled={timelineZoom >= 8}
+              onClick={() => setTimelineZoom((z) => Math.min(8, Number((z + 0.5).toFixed(1))))}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+            <span className="mx-1 h-4 w-px bg-white/10" />
+            <button
+              type="button"
+              title={isFullscreen ? t.editor.fullscreenExit : t.editor.fullscreenEnter}
+              aria-label={isFullscreen ? t.editor.fullscreenExit : t.editor.fullscreenEnter}
+              onClick={() => void toggleFullscreen()}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
+          </div>
+
           {/* Interactive Waveform Timeline (no duplicate inspector row) */}
           <TimelinePanel
             durationSec={durationSec}
@@ -1934,6 +2052,9 @@ export function EditorView({
             onSelectSegment={setSelectedSegmentIdx}
             onChangeSegments={setSegments}
             onSplitAtPlayhead={handleSplitAtPlayhead}
+            zoom={timelineZoom}
+            onZoomChange={setTimelineZoom}
+            hideToolbar
           />
         </div>
 
