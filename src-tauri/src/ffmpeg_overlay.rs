@@ -246,4 +246,3 @@ pub(crate) fn format_drawtext_filter(spec: &TextOverlaySpec) -> String {
     filter
 }
 
-/// Encodes the filtered MP4, preferring GPU NVENC and falling back to CPU `libx264`.
