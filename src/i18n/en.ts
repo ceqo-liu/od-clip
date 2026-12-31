@@ -446,6 +446,13 @@ export const en = {
     releaseDelayLabel: "Release delay",
 
     overlayAndSoundTitle: "On-Screen Notifications & Sounds",
+    videoOverlayTitle: "Video Overlays",
+    videoOverlayLabel: "Keyboard / mouse overlay",
+    videoOverlayHint: "Shows your gaming keys and mouse buttons on clips. Only a fixed set of gaming keys is recorded — never typed text or passwords.",
+    videoOverlayModeLabel: "Overlay mode",
+    videoOverlayKeyboard: "Keyboard",
+    videoOverlayMouse: "Mouse",
+    videoOverlayKeyboardMouse: "Keyboard + Mouse",
     toastOverlayLabel: "Show on-screen notifications",
     toastOverlayHint: "Card in the corner of the screen, never blocks the game",
     rodioSoundLabel: "Event sounds",
