@@ -2021,6 +2021,16 @@ export function SettingsView({
                       }))
                   )}
                   {renderHotkeyInput(
+                    "screenshot",
+                    t.settings.hkScreenshot,
+                    draft.hotkeys.screenshot,
+                    (val) =>
+                      updateImmediate((p) => ({
+                        ...p,
+                        hotkeys: { ...p.hotkeys, screenshot: val },
+                      }))
+                  )}
+                  {renderHotkeyInput(
                     "toggle_mic_mute",
                     t.settings.hkMicMute,
                     draft.hotkeys.toggle_mic_mute,
