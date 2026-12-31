@@ -1700,6 +1700,7 @@ export function EditorView({
                   mode={overlayMode}
                   currentTime={currentTime}
                   layout={overlayLayout}
+                  aspectRatio={clip.height > 0 ? clip.width / clip.height : undefined}
                 />
               )}
             </div>
