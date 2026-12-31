@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
   Check,
@@ -45,6 +45,18 @@ export function ScreenshotGrid({
     null
   );
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ startX: number; startY: number; panX: number; panY: number; moved: boolean } | null>(null);
+
+  // Reset zoom/pan whenever the lightbox image changes or closes.
+  useEffect(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setDragging(false);
+    dragRef.current = null;
+  }, [lightboxPath]);
 
   const reload = useCallback(async () => {
     try {
@@ -265,8 +277,55 @@ export function ScreenshotGrid({
           <img
             src={toAssetUrl(lightbox.path, lightbox.file_size_bytes)}
             alt={lightbox.name}
-            className="max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+            draggable={false}
+            className={`max-h-full max-w-full select-none rounded-xl object-contain shadow-2xl ${
+              zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
+            }`}
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              transition: dragging ? "none" : "transform 150ms ease-out",
+            }}
             onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => {
+              e.stopPropagation();
+              setZoom((z) => {
+                const next = Math.min(4, Math.max(1, z + (e.deltaY < 0 ? 0.25 : -0.25)));
+                if (next === 1) setPan({ x: 0, y: 0 });
+                return next;
+              });
+            }}
+            onMouseDown={(e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              dragRef.current = { startX: e.clientX, startY: e.clientY, panX: pan.x, panY: pan.y, moved: false };
+              if (zoom > 1) setDragging(true);
+            }}
+            onMouseMove={(e) => {
+              const d = dragRef.current;
+              if (!d || zoom <= 1) return;
+              const dx = e.clientX - d.startX;
+              const dy = e.clientY - d.startY;
+              if (Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
+              if (d.moved) setPan({ x: d.panX + dx, y: d.panY + dy });
+            }}
+            onMouseUp={() => {
+              const d = dragRef.current;
+              dragRef.current = null;
+              setDragging(false);
+              if (d && !d.moved) {
+                // Plain click toggles zoom fit <-> 2.5x.
+                if (zoom > 1) {
+                  setZoom(1);
+                  setPan({ x: 0, y: 0 });
+                } else {
+                  setZoom(2.5);
+                }
+              }
+            }}
+            onMouseLeave={() => {
+              dragRef.current = null;
+              setDragging(false);
+            }}
           />
           <button
             type="button"
