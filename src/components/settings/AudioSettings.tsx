@@ -330,6 +330,18 @@ export function AudioSettings(props: AudioSettingsProps) {
                   </div>
                 </div>
 
+                <ToggleSwitch
+                  checked={draft.audio.auto_app_audio_tracks ?? true}
+                  onChange={(v) =>
+                    updateImmediate((p) => ({
+                      ...p,
+                      audio: { ...p.audio, auto_app_audio_tracks: v },
+                    }))
+                  }
+                  label={t.settings.autoAppAudioLabel}
+                  hint={t.settings.autoAppAudioHint}
+                />
+
                 {appPickerOpen && (
                   <div className="rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.08]">
                     <div className="mb-2 flex items-center justify-between">
