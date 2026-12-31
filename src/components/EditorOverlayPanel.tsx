@@ -1,4 +1,9 @@
-import type { OverlayLayout, VideoOverlayMode } from "../types";
+import type {
+  ColorFilterPreset,
+  OverlayLayout,
+  SegmentTransition,
+  VideoOverlayMode,
+} from "../types";
 import { useI18n } from "../i18n";
 import { sliderFillStyle } from "./AccentSlider";
 
@@ -167,42 +172,221 @@ export function OverlayPanel({
   );
 }
 
+export type TextEffectPosition = "top" | "center" | "bottom";
+
+export interface TextEffectState {
+  text: string;
+  position: TextEffectPosition;
+  size: number;
+  color: string;
+  startSec: string;
+  endSec: string;
+}
+
 export interface EffectsPanelProps {
   fadeInSec: number;
   fadeOutSec: number;
   onFadeInChange: (v: number) => void;
   onFadeOutChange: (v: number) => void;
+  textEffect: TextEffectState;
+  onTextEffectChange: (v: TextEffectState) => void;
+  colorFilter: ColorFilterPreset;
+  onColorFilterChange: (v: ColorFilterPreset) => void;
+  transition: SegmentTransition;
+  onTransitionChange: (v: SegmentTransition) => void;
 }
+
+const inputCls =
+  "w-full rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-xs text-slate-100 outline-none ring-1 ring-white/[0.08] placeholder:text-slate-500 focus:ring-[var(--accent)]";
 
 export function EffectsPanel({
   fadeInSec,
   fadeOutSec,
   onFadeInChange,
   onFadeOutChange,
+  textEffect,
+  onTextEffectChange,
+  colorFilter,
+  onColorFilterChange,
+  transition,
+  onTransitionChange,
 }: EffectsPanelProps) {
   const { t } = useI18n();
+  const patchText = (p: Partial<TextEffectState>) =>
+    onTextEffectChange({ ...textEffect, ...p });
+  const positions: { label: string; value: TextEffectPosition }[] = [
+    { label: t.editor.textPosTop, value: "top" },
+    { label: t.editor.textPosCenter, value: "center" },
+    { label: t.editor.textPosBottom, value: "bottom" },
+  ];
+  const colors: { label: string; value: string }[] = [
+    { label: t.editor.textColorWhite, value: "#FFFFFF" },
+    { label: t.editor.textColorCrimson, value: "#E11D48" },
+    { label: t.editor.textColorBlack, value: "#000000" },
+  ];
+  const filters: { label: string; value: ColorFilterPreset }[] = [
+    { label: t.editor.filterNormal, value: "normal" },
+    { label: t.editor.filterVivid, value: "vivid" },
+    { label: t.editor.filterWarm, value: "warm" },
+    { label: t.editor.filterCool, value: "cool" },
+    { label: t.editor.filterBlackWhite, value: "black_white" },
+    { label: t.editor.filterCinematic, value: "cinematic" },
+  ];
+  const transitions: { label: string; value: SegmentTransition }[] = [
+    { label: t.editor.transitionNone, value: "none" },
+    { label: t.editor.transitionFade, value: "fade" },
+    { label: t.editor.transitionSlide, value: "slide_left" },
+  ];
   return (
-    <div className={cardCls}>
-      <div className={titleCls}>{t.editor.effectsTitle}</div>
-      <SliderRow
-        label={t.editor.fadeInLabel}
-        value={fadeInSec}
-        min={0}
-        max={3}
-        step={0.1}
-        display={`${fadeInSec.toFixed(1)}${t.secShort}`}
-        onChange={onFadeInChange}
-      />
-      <SliderRow
-        label={t.editor.fadeOutLabel}
-        value={fadeOutSec}
-        min={0}
-        max={3}
-        step={0.1}
-        display={`${fadeOutSec.toFixed(1)}${t.secShort}`}
-        onChange={onFadeOutChange}
-      />
-      <p className="text-[11px] leading-snug text-slate-500">{t.editor.fadeHintLabel}</p>
+    <div className="space-y-3">
+      <div className={cardCls}>
+        <div className={titleCls}>{t.editor.textEffectTitle}</div>
+        <input
+          type="text"
+          value={textEffect.text}
+          maxLength={120}
+          placeholder={t.editor.textEffectPlaceholder}
+          onChange={(e) => patchText({ text: e.target.value })}
+          className={inputCls}
+        />
+        <div>
+          <div className="mb-1.5 text-[11px] text-slate-300">
+            {t.editor.textEffectPosition}
+          </div>
+          <div className="flex gap-1.5">
+            {positions.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                onClick={() => patchText({ position: p.value })}
+                className={segBtn(textEffect.position === p.value)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <SliderRow
+          label={t.editor.textEffectSize}
+          value={textEffect.size}
+          min={24}
+          max={120}
+          step={2}
+          display={`${textEffect.size}px`}
+          onChange={(v) => patchText({ size: v })}
+        />
+        <div>
+          <div className="mb-1.5 text-[11px] text-slate-300">
+            {t.editor.textEffectColor}
+          </div>
+          <div className="flex gap-1.5">
+            {colors.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                onClick={() => patchText({ color: c.value })}
+                className={segBtn(textEffect.color === c.value)}
+              >
+                <span
+                  className="mr-1 inline-block h-2.5 w-2.5 rounded-full ring-1 ring-white/40"
+                  style={{ backgroundColor: c.value }}
+                />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex gap-1.5">
+          <label className="flex-1">
+            <span className="mb-1 block text-[11px] text-slate-300">
+              {t.editor.textEffectStart}
+            </span>
+            <input
+              type="number"
+              min={0}
+              step={0.1}
+              value={textEffect.startSec}
+              placeholder={t.editor.textEffectOptional}
+              onChange={(e) => patchText({ startSec: e.target.value })}
+              className={inputCls}
+            />
+          </label>
+          <label className="flex-1">
+            <span className="mb-1 block text-[11px] text-slate-300">
+              {t.editor.textEffectEnd}
+            </span>
+            <input
+              type="number"
+              min={0}
+              step={0.1}
+              value={textEffect.endSec}
+              placeholder={t.editor.textEffectOptional}
+              onChange={(e) => patchText({ endSec: e.target.value })}
+              className={inputCls}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className={cardCls}>
+        <div className={titleCls}>{t.editor.colorFilterTitle}</div>
+        <div className="flex flex-wrap gap-1.5">
+          {filters.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => onColorFilterChange(f.value)}
+              className={`${segBtn(colorFilter === f.value)} min-w-[30%]`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={cardCls}>
+        <div className={titleCls}>{t.editor.transitionTitle}</div>
+        <div className="flex gap-1.5">
+          {transitions.map((tr) => (
+            <button
+              key={tr.value}
+              type="button"
+              onClick={() => onTransitionChange(tr.value)}
+              className={segBtn(transition === tr.value)}
+            >
+              {tr.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] leading-snug text-slate-500">
+          {t.editor.transitionHint}
+        </p>
+      </div>
+
+      <div className={cardCls}>
+        <div className={titleCls}>{t.editor.effectsTitle}</div>
+        <SliderRow
+          label={t.editor.fadeInLabel}
+          value={fadeInSec}
+          min={0}
+          max={3}
+          step={0.1}
+          display={`${fadeInSec.toFixed(1)}${t.secShort}`}
+          onChange={onFadeInChange}
+        />
+        <SliderRow
+          label={t.editor.fadeOutLabel}
+          value={fadeOutSec}
+          min={0}
+          max={3}
+          step={0.1}
+          display={`${fadeOutSec.toFixed(1)}${t.secShort}`}
+          onChange={onFadeOutChange}
+        />
+        <p className="text-[11px] leading-snug text-slate-500">
+          {t.editor.fadeHintLabel}
+        </p>
+      </div>
     </div>
   );
 }
