@@ -288,6 +288,13 @@ pub struct TrimRequest {
     pub video_overlay_mode: Option<VideoOverlayMode>,
     #[serde(default)]
     pub overlay_layout: OverlayLayout,
+    /// Text annotations burned into the export (empty = none).
+    #[serde(default)]
+    pub text_overlays: Vec<TextOverlaySpec>,
+    #[serde(default)]
+    pub color_filter: ColorFilterPreset,
+    #[serde(default)]
+    pub transition: SegmentTransition,
 }
 
 /// Target size presets for the "Compress for Discord" FFmpeg workflow.
@@ -491,6 +498,46 @@ pub enum AspectRatioPreset {
     Square1x1,
 }
 
+/// Light color grade applied at export via FFmpeg eq/colorbalance filters.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ColorFilterPreset {
+    #[default]
+    Normal,
+    Vivid,
+    Warm,
+    Cool,
+    BlackWhite,
+    Cinematic,
+}
+
+/// Transition between kept segments at export (FFmpeg xfade + acrossfade).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SegmentTransition {
+    #[default]
+    None,
+    Fade,
+    SlideLeft,
+}
+
+impl SegmentTransition {
+    /// Fixed transition length; short enough for clips, long enough to read.
+    pub fn duration_sec(self) -> f64 {
+        match self {
+            SegmentTransition::None => 0.0,
+            _ => 0.5,
+        }
+    }
+    pub fn xfade_name(self) -> Option<&'static str> {
+        match self {
+            SegmentTransition::None => None,
+            SegmentTransition::Fade => Some("fade"),
+            SegmentTransition::SlideLeft => Some("slideleft"),
+        }
+    }
+}
+
 /// Text annotation rendered via FFmpeg `drawtext`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TextOverlaySpec {
@@ -540,6 +587,10 @@ pub struct AdvancedExportRequest {
     pub video_overlay_mode: Option<VideoOverlayMode>,
     #[serde(default)]
     pub overlay_layout: OverlayLayout,
+    #[serde(default)]
+    pub color_filter: ColorFilterPreset,
+    #[serde(default)]
+    pub transition: SegmentTransition,
 }
 
 /// Request to extract a full-resolution `PNG` still frame from a clip via FFmpeg sidecar.
