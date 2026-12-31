@@ -106,7 +106,7 @@ pub fn run() {
     let log_file = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(logs_dir.join("ikoch.log"))
+        .open(logs_dir.join("od-clip.log"))
         .ok()
         .map(|f| std::sync::Arc::new(parking_lot::Mutex::new(f)));
 
