@@ -112,10 +112,12 @@ pub(crate) fn input_overlay_filters(
     // Mouse keeps a real mouse silhouette ratio (~0.62 width:height),
     // same height as the keyboard block.
     let mouse_w = rows_h * 0.62;
+    // Side buttons (Mouse4/Mouse5) protrude from the mouse's left edge.
+    let side_w = unit * 0.18;
     let total_w = match (show_keyboard, show_mouse) {
-        (true, true) => kb_w + gap * 2.0 + mouse_w,
+        (true, true) => kb_w + gap * 2.0 + side_w + mouse_w,
         (true, false) => kb_w,
-        _ => mouse_w,
+        _ => side_w + mouse_w,
     };
     let ox = f64::from(width) * x_pct - total_w * x_pct;
     let oy = f64::from(height) * y_pct - rows_h * y_pct;
@@ -145,7 +147,11 @@ pub(crate) fn input_overlay_filters(
     // Mouse silhouette approximated with horizontal slices (drawbox has no
     // rounded corners): inset follows an ellipse-ish profile, widest just
     // below the middle, like a real mouse shell.
-    let mouse_x = if show_keyboard { ox + kb_w + gap * 2.0 } else { ox };
+    let mouse_x = if show_keyboard {
+        ox + kb_w + gap * 2.0 + side_w
+    } else {
+        ox + side_w
+    };
     let slice = |t: f64| -> (f64, f64) {
         let f = (1.0 - (2.0 * t - 1.0).powi(2) * 0.62).sqrt();
         let w = mouse_w * f;
@@ -184,6 +190,22 @@ pub(crate) fn input_overlay_filters(
             rows_h * 0.2,
             0.55 * opacity
         ));
+        // Side buttons: Mouse4 (back, upper) and Mouse5 (forward, lower).
+        for frac in [0.34, 0.51] {
+            filters.push(format!(
+                "drawbox=x={:.0}:y={:.0}:w={side_w:.0}:h={:.0}:color=black@{base_alpha:.2}:t=fill",
+                mouse_x - side_w,
+                oy + rows_h * frac,
+                rows_h * 0.14
+            ));
+            filters.push(format!(
+                "drawbox=x={:.0}:y={:.0}:w={side_w:.0}:h={:.0}:color=white@{:.2}:t=1",
+                mouse_x - side_w,
+                oy + rows_h * frac,
+                rows_h * 0.14,
+                0.35 * opacity
+            ));
+        }
     }
 
     for (key, start, end) in overlay_press_intervals(events, segments, speed) {
@@ -208,6 +230,16 @@ pub(crate) fn input_overlay_filters(
                     ));
                 }
             }
+            continue;
+        }
+        if show_mouse && (key == "Mouse4" || key == "Mouse5") {
+            let frac = if key == "Mouse4" { 0.34 } else { 0.51 };
+            filters.push(format!(
+                "drawbox=x={:.0}:y={:.0}:w={side_w:.0}:h={:.0}:color=0xE11D48@{press_alpha:.2}:t=fill:{enable}",
+                mouse_x - side_w,
+                oy + rows_h * frac,
+                rows_h * 0.14
+            ));
             continue;
         }
         if show_mouse && key == "MouseMiddle" {
