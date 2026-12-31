@@ -21,8 +21,6 @@ import {
   Undo2,
   Volume2,
   X,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import {
   api,
@@ -1996,38 +1994,6 @@ export function EditorView({
                 <Icon className="h-4 w-4" />
               </button>
             ))}
-            <span className="mx-1 h-4 w-px bg-white/10" />
-            <button
-              type="button"
-              title={t.timeline.zoomOutHint}
-              aria-label={t.timeline.zoomOutHint}
-              disabled={timelineZoom <= 1}
-              onClick={() => setTimelineZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
-            >
-              <ZoomOut className="h-4 w-4" />
-            </button>
-            <span className="w-7 text-center font-mono text-[11px] text-slate-400">{timelineZoom}x</span>
-            <button
-              type="button"
-              title={t.timeline.zoomInHint}
-              aria-label={t.timeline.zoomInHint}
-              disabled={timelineZoom >= 8}
-              onClick={() => setTimelineZoom((z) => Math.min(8, Number((z + 0.5).toFixed(1))))}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
-            >
-              <ZoomIn className="h-4 w-4" />
-            </button>
-            <span className="mx-1 h-4 w-px bg-white/10" />
-            <button
-              type="button"
-              title={isFullscreen ? t.editor.fullscreenExit : t.editor.fullscreenEnter}
-              aria-label={isFullscreen ? t.editor.fullscreenExit : t.editor.fullscreenEnter}
-              onClick={() => void toggleFullscreen()}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
-            >
-              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
           </div>
 
           {/* Interactive Waveform Timeline (no duplicate inspector row) */}
