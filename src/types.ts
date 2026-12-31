@@ -295,6 +295,13 @@ export interface StorageSettings {
 
 export type VideoOverlayMode = "keyboard" | "mouse" | "keyboard_mouse";
 
+export interface OverlayLayout {
+  scale: number;
+  x_percent: number;
+  y_percent: number;
+  opacity: number;
+}
+
 export interface InputEvent {
   key: string;
   pressed: boolean;
@@ -444,6 +451,7 @@ export interface TrimRequest {
   segments?: SegmentRange[];
   input_events?: InputEvent[];
   video_overlay_mode?: VideoOverlayMode | null;
+  overlay_layout?: OverlayLayout;
 }
 
 export type DiscordPreset =
@@ -526,6 +534,7 @@ export interface AdvancedExportRequest {
   discord_webhook_url: string | null;
   input_events?: InputEvent[];
   video_overlay_mode?: VideoOverlayMode | null;
+  overlay_layout?: OverlayLayout;
 }
 
 export interface FrameScreenshotRequest {
