@@ -51,6 +51,7 @@ import {
 import { trackTheme } from "../utils/trackTheme";
 import { sliderFillStyle } from "./AccentSlider";
 import { TimelinePanel } from "./TimelinePanel";
+import { InputOverlay } from "./InputOverlay";
 
 // Mixer sliders use half the track for 0–100% and the other half for 100–500% boost,
 // so normal levels are easy to set precisely.
@@ -1287,6 +1288,12 @@ export function EditorView({
             ? Math.min(5, Math.max(0, micTrack.volume * masterVolume))
             : 0,
         track_mix: toTrackMixSpec(),
+        input_events: settings.video_overlay_enabled
+          ? (clip.input_events ?? [])
+          : [],
+        video_overlay_mode: settings.video_overlay_enabled
+          ? settings.video_overlay_mode
+          : null,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1383,6 +1390,12 @@ export function EditorView({
         export_gif: isGif,
         subclip_from_session: isSubclip,
         discord_webhook_url: null,
+        input_events: settings.video_overlay_enabled
+          ? (clip.input_events ?? [])
+          : [],
+        video_overlay_mode: settings.video_overlay_enabled
+          ? settings.video_overlay_mode
+          : null,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1669,6 +1682,14 @@ export function EditorView({
                   className="h-full w-full cursor-pointer object-contain"
                 />
               )}
+              {settings.video_overlay_enabled &&
+                (clip.input_events?.length ?? 0) > 0 && (
+                  <InputOverlay
+                    events={clip.input_events ?? []}
+                    mode={settings.video_overlay_mode}
+                    currentTime={currentTime}
+                  />
+                )}
             </div>
 
             {/* Unified YouTube/Medal Bottom Control Bar */}
