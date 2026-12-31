@@ -7,7 +7,7 @@ impl DaemonRuntime {
     /// Every 2 s, give apps that actually produce sound their own track.
     /// Manual slots take precedence; the detected game and system processes
     /// are excluded. Assigned slots stay for the pipeline's lifetime.
-    fn poll_auto_app_tracks(&mut self) {
+    pub(crate) fn poll_auto_app_tracks(&mut self) {
         if !self.settings.audio.auto_app_audio_tracks
             || !self.settings.audio.separate_tracks
             || self.privacy_mode
