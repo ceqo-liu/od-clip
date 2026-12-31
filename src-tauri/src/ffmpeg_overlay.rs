@@ -1,7 +1,7 @@
 //! Keyboard/mouse video overlay and text overlay (drawtext) filter builders
 //! for FFmpeg exports.
 
-use core_types::{InputEvent, SegmentRange, TextOverlaySpec, VideoOverlayMode};
+use core_types::{InputEvent, OverlayLayout, SegmentRange, TextOverlaySpec, VideoOverlayMode};
 use std::path::Path;
 
 /// One overlay key cell: (key id, label, column units, row, width units).
@@ -82,10 +82,11 @@ pub(crate) fn overlay_press_intervals(
 }
 
 /// Builds drawbox/drawtext filters burning the keyboard/mouse overlay into
-/// the bottom-left of the frame. Empty when there is nothing to show.
+/// the frame at the editor-chosen layout. Empty when nothing to show.
 pub(crate) fn input_overlay_filters(
     events: &[InputEvent],
     mode: Option<VideoOverlayMode>,
+    layout: OverlayLayout,
     segments: &[SegmentRange],
     speed: f64,
     width: u32,
@@ -99,85 +100,135 @@ pub(crate) fn input_overlay_filters(
     }
     let show_keyboard = mode != VideoOverlayMode::Mouse;
     let show_mouse = mode != VideoOverlayMode::Keyboard;
+    let scale = layout.scale.clamp(0.4, 2.0);
+    let opacity = layout.opacity.clamp(0.1, 1.0);
+    let x_pct = layout.x_percent.clamp(0.0, 100.0) / 100.0;
+    let y_pct = layout.y_percent.clamp(0.0, 100.0) / 100.0;
 
-    let unit = (f64::from(height) / 22.0).clamp(20.0, 56.0);
-    let gap = unit * 0.08;
-    let margin = 24.0;
+    let unit = (f64::from(height) / 22.0).clamp(20.0, 56.0) * scale;
+    let gap = unit * 0.1;
     let rows_h = 4.0 * unit + 3.0 * gap;
-    let y0 = f64::from(height) - margin - rows_h;
-    let kb_w = 7.65 * unit;
-    let font = (unit * 0.38).round().max(10.0);
+    let kb_w = 7.65 * (unit + gap) - gap;
+    // Mouse keeps a real mouse silhouette ratio (~0.62 width:height),
+    // same height as the keyboard block.
+    let mouse_w = rows_h * 0.62;
+    let total_w = match (show_keyboard, show_mouse) {
+        (true, true) => kb_w + gap * 2.0 + mouse_w,
+        (true, false) => kb_w,
+        _ => mouse_w,
+    };
+    let ox = f64::from(width) * x_pct - total_w * x_pct;
+    let oy = f64::from(height) * y_pct - rows_h * y_pct;
+    let font = (unit * 0.36).round().max(9.0);
     let fontfile = resolve_windows_font_escaped();
+    let base_alpha = 0.6 * opacity;
+    let press_alpha = 0.95 * opacity;
 
     let mut filters: Vec<String> = Vec::new();
-    let cell = |filters: &mut Vec<String>, x: f64, y: f64, w: f64, h: f64, label: &str| {
-        filters.push(format!(
-            "drawbox=x={x:.0}:y={y:.0}:w={w:.0}:h={h:.0}:color=black@0.55:t=fill"
-        ));
-        if !label.is_empty() {
-            filters.push(format!(
-                "drawtext=fontfile='{fontfile}':text='{}':fontsize={font:.0}:fontcolor=white:x={:.0}+({w:.0}-text_w)/2:y={y:.0}+({h:.0}-text_h)/2",
-                escape_drawtext(label),
-                x
-            ));
-        }
-    };
-
-    // key id -> (x, y, w, h, label) for pressed highlights.
     let mut cells: std::collections::HashMap<&str, (f64, f64, f64, f64, &str)> =
         std::collections::HashMap::new();
     if show_keyboard {
         for (key, label, col, row, w_units) in OVERLAY_KEYS {
-            let x = margin + col * (unit + gap);
-            let y = y0 + (*row as f64) * (unit + gap);
+            let x = ox + col * (unit + gap);
+            let y = oy + (*row as f64) * (unit + gap);
             let w = w_units * unit + (w_units - 1.0) * gap;
-            cell(&mut filters, x, y, w, unit, label);
+            filters.push(format!(
+                "drawbox=x={x:.0}:y={y:.0}:w={w:.0}:h={unit:.0}:color=black@{base_alpha:.2}:t=fill"
+            ));
+            filters.push(format!(
+                "drawtext=fontfile='{fontfile}':text='{}':fontsize={font:.0}:fontcolor=white@{opacity:.2}:x={x:.0}+({w:.0}-text_w)/2:y={y:.0}+({unit:.0}-text_h)/2",
+                escape_drawtext(label)
+            ));
             cells.insert(key, (x, y, w, unit, label));
         }
     }
+    // Mouse silhouette approximated with horizontal slices (drawbox has no
+    // rounded corners): inset follows an ellipse-ish profile, widest just
+    // below the middle, like a real mouse shell.
+    let mouse_x = if show_keyboard { ox + kb_w + gap * 2.0 } else { ox };
+    let slice = |t: f64| -> (f64, f64) {
+        let f = (1.0 - (2.0 * t - 1.0).powi(2) * 0.62).sqrt();
+        let w = mouse_w * f;
+        (mouse_x + (mouse_w - w) / 2.0, w)
+    };
     if show_mouse {
-        let mx = if show_keyboard {
-            margin + kb_w + gap * 2.0
-        } else {
-            margin
-        };
-        let mw = 1.9 * unit;
-        let btn_h = rows_h * 0.45;
-        cell(&mut filters, mx, y0, mw, rows_h, "");
-        cells.insert("MouseLeft", (mx, y0, mw / 2.0 - 1.0, btn_h, ""));
-        cells.insert(
-            "MouseRight",
-            (mx + mw / 2.0 + 1.0, y0, mw / 2.0 - 1.0, btn_h, ""),
-        );
-        cells.insert(
-            "MouseMiddle",
-            (mx + mw / 2.0 - unit * 0.09, y0 + unit * 0.15, unit * 0.18, unit * 0.5, ""),
-        );
-        // Button separators / wheel base.
+        let slices = 14;
+        for i in 0..slices {
+            let t = (i as f64 + 0.5) / slices as f64;
+            let (x, w) = slice(t);
+            let y = oy + rows_h * i as f64 / slices as f64;
+            let h = rows_h / slices as f64 + 1.0;
+            filters.push(format!(
+                "drawbox=x={x:.0}:y={y:.0}:w={w:.0}:h={h:.0}:color=black@{base_alpha:.2}:t=fill"
+            ));
+        }
+        // Split-button seam + scroll wheel.
+        let btn_h = rows_h * 0.42;
         filters.push(format!(
-            "drawbox=x={:.0}:y={y0:.0}:w=2:h={btn_h:.0}:color=white@0.35:t=fill",
-            mx + mw / 2.0 - 1.0
+            "drawbox=x={:.0}:y={oy:.0}:w=2:h={btn_h:.0}:color=white@{:.2}:t=fill",
+            mouse_x + mouse_w / 2.0 - 1.0,
+            0.35 * opacity
         ));
         filters.push(format!(
-            "drawbox=x={:.0}:y={:.0}:w={:.0}:h={:.0}:color=white@0.45:t=fill",
-            mx + mw / 2.0 - unit * 0.09,
-            y0 + unit * 0.15,
-            unit * 0.18,
-            unit * 0.5
+            "drawbox=x={:.0}:y={:.0}:w={:.0}:h={btn_h:.0}:color=white@{:.2}:t=fill",
+            mouse_x + mouse_w * 0.08,
+            oy + btn_h,
+            mouse_w * 0.84,
+            0.25 * opacity
+        ));
+        filters.push(format!(
+            "drawbox=x={:.0}:y={:.0}:w={:.0}:h={:.0}:color=white@{:.2}:t=fill",
+            mouse_x + mouse_w / 2.0 - unit * 0.07,
+            oy + rows_h * 0.1,
+            unit * 0.14,
+            rows_h * 0.2,
+            0.55 * opacity
         ));
     }
 
     for (key, start, end) in overlay_press_intervals(events, segments, speed) {
+        let end = end.max(start + 0.05);
+        let enable = format!("enable='between(t\\,{start:.3}\\,{end:.3})'");
+        if show_mouse && (key == "MouseLeft" || key == "MouseRight") {
+            // Highlight the pressed button following the silhouette slices.
+            let slices = 6;
+            for i in 0..slices {
+                let t = (i as f64 + 0.5) / slices as f64 * 0.42;
+                let (x, w) = slice(t);
+                let (bx, bw) = if key == "MouseLeft" {
+                    (x, mouse_x + mouse_w / 2.0 - 1.0 - x)
+                } else {
+                    (mouse_x + mouse_w / 2.0 + 1.0, x + w - mouse_x - mouse_w / 2.0 - 1.0)
+                };
+                let y = oy + rows_h * 0.42 * i as f64 / slices as f64;
+                let h = rows_h * 0.42 / slices as f64 + 1.0;
+                if bw > 2.0 {
+                    filters.push(format!(
+                        "drawbox=x={bx:.0}:y={y:.0}:w={bw:.0}:h={h:.0}:color=0xE11D48@{press_alpha:.2}:t=fill:{enable}"
+                    ));
+                }
+            }
+            continue;
+        }
+        if show_mouse && key == "MouseMiddle" {
+            filters.push(format!(
+                "drawbox=x={:.0}:y={:.0}:w={:.0}:h={:.0}:color=0xE11D48@{press_alpha:.2}:t=fill:{enable}",
+                mouse_x + mouse_w / 2.0 - unit * 0.07,
+                oy + rows_h * 0.1,
+                unit * 0.14,
+                rows_h * 0.2
+            ));
+            continue;
+        }
         let Some((x, y, w, h, label)) = cells.get(key.as_str()) else {
             continue;
         };
-        let end = end.max(start + 0.05);
         filters.push(format!(
-            "drawbox=x={x:.0}:y={y:.0}:w={w:.0}:h={h:.0}:color=0xE11D48@0.95:t=fill:enable='between(t\\,{start:.3}\\,{end:.3})'"
+            "drawbox=x={x:.0}:y={y:.0}:w={w:.0}:h={h:.0}:color=0xE11D48@{press_alpha:.2}:t=fill:{enable}"
         ));
         if !label.is_empty() {
             filters.push(format!(
-                "drawtext=fontfile='{fontfile}':text='{}':fontsize={font:.0}:fontcolor=white:x={x:.0}+({w:.0}-text_w)/2:y={y:.0}+({h:.0}-text_h)/2:enable='between(t\\,{start:.3}\\,{end:.3})'",
+                "drawtext=fontfile='{fontfile}':text='{}':fontsize={font:.0}:fontcolor=white@{opacity:.2}:x={x:.0}+({w:.0}-text_w)/2:y={y:.0}+({h:.0}-text_h)/2:{enable}",
                 escape_drawtext(label)
             ));
         }
