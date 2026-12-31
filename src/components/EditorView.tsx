@@ -1906,7 +1906,7 @@ export function EditorView({
           </div>
 
           {rightTab === "trim" && (
-          <div className="shrink-0 space-y-3">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
             {/* Trim */}
             <div className="space-y-2.5 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -1965,20 +1965,6 @@ export function EditorView({
                   )}
                 </div>
               )}
-
-              <button
-                type="button"
-                disabled={Boolean(busyTask)}
-                onClick={() =>
-                  setSaveChoiceModal(trimLimitMb ? "trimLimit" : "trim")
-                }
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600/90 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-40"
-              >
-                <Scissors className="h-3.5 w-3.5" />
-                {trimLimitMb
-                  ? t.editor.trimLimitBtn(`${trimLimitMb}`)
-                  : t.editor.trimLosslessBtn}
-              </button>
 
               <button
                 type="button"
@@ -2184,6 +2170,23 @@ export function EditorView({
             </div>
           </div>
           )}
+
+          {/* Save/export: sticky footer, visible on every tab */}
+          <div className="mt-auto shrink-0 border-t border-white/[0.06] pt-3">
+            <button
+              type="button"
+              disabled={Boolean(busyTask)}
+              onClick={() =>
+                setSaveChoiceModal(trimLimitMb ? "trimLimit" : "trim")
+              }
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600/90 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-40"
+            >
+              <Scissors className="h-3.5 w-3.5" />
+              {trimLimitMb
+                ? t.editor.trimLimitBtn(`${trimLimitMb}`)
+                : t.editor.trimLosslessBtn}
+            </button>
+          </div>
         </aside>
       </div>
 
