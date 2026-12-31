@@ -9,6 +9,7 @@ pub mod autostart;
 pub mod clipboard;
 pub mod commands;
 pub mod ffmpeg_editor;
+pub mod ffmpeg_overlay;
 #[cfg(target_os = "linux")]
 pub mod media_server;
 pub mod state;
