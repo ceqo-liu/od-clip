@@ -16,6 +16,7 @@ mod tests {
             segments,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         }
     }
 
@@ -231,6 +232,7 @@ mod tests {
             ],
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
 
         let probed = probe_media_streams(&out)?;
@@ -333,6 +335,7 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         };
 
         let graph = build_advanced_filter_graph(&req, &probed)?;
@@ -380,6 +383,7 @@ mod tests {
         let filters = input_overlay_filters(
             &events,
             Some(VideoOverlayMode::KeyboardMouse),
+            Default::default(),
             &segments,
             2.0,
             1920,
@@ -394,6 +398,7 @@ mod tests {
         let mouse_only = input_overlay_filters(
             &events,
             Some(VideoOverlayMode::Mouse),
+            Default::default(),
             &segments,
             1.0,
             1920,
@@ -460,6 +465,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         let trim_probed = probe_media_streams(&fast_trim_path)?;
         assert!(trim_probed.duration_sec > 0.5);
@@ -527,6 +533,7 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         let out_probed = probe_media_streams(&export_path)?;
         assert_eq!(out_probed.width, 1080);
@@ -554,6 +561,7 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         assert!(fs::metadata(&gif_path).map_or(0, |m| m.len()) > 1024);
 
@@ -641,6 +649,7 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
+        overlay_layout: Default::default(),
             })?;
 
             let probe_v = hidden_cmd(&ffprobe)
@@ -775,6 +784,7 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
+        overlay_layout: Default::default(),
             },
             &cache_dir,
         )?;
@@ -802,6 +812,7 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
+        overlay_layout: Default::default(),
                          },
             &cache_dir,
         )?;
@@ -917,6 +928,7 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
+        overlay_layout: Default::default(),
             },
             &cache_dir,
         )?;
@@ -1037,6 +1049,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
 
         let probed = probe_media_streams(&out)?;
@@ -1150,6 +1163,7 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         };
         let muted_graph = build_advanced_filter_graph(&req, &probed)?;
         assert!(!muted_graph.has_audio);
@@ -1233,6 +1247,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         let muted_probed = probe_media_streams(&muted_out)?;
         assert!(
@@ -1261,6 +1276,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         let boost_probed = probe_media_streams(&boost_out)?;
         assert_eq!(boost_probed.audio_streams.len(), 1);
@@ -1364,6 +1380,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
 
         let trim_5x = temp_dir.join("trim_5x.mp4");
@@ -1385,6 +1402,7 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
                                    })?;
 
         let db_1x = measure_mean_volume_db(&ffmpeg, &trim_1x)?;
@@ -1420,6 +1438,7 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
+        overlay_layout: Default::default(),
         })?;
         let db_exp_5x = measure_mean_volume_db(&ffmpeg, &exp_5x)?;
         let delta_exp = db_exp_5x - db_1x;
