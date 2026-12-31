@@ -801,6 +801,7 @@ fn build_trim_segments_filter(
     let overlay = input_overlay_filters(
         &req.input_events,
         req.video_overlay_mode,
+        req.overlay_layout,
         segments,
         1.0,
         probed.width,
@@ -1293,6 +1294,7 @@ pub fn run_discord_compress(
         discord_webhook_url: None,
         input_events: Vec::new(),
         video_overlay_mode: None,
+        overlay_layout: Default::default(),
     };
     run_advanced_export(&adv)
 }
@@ -1485,6 +1487,7 @@ pub fn build_advanced_filter_graph(
     v_post_ops.extend(input_overlay_filters(
         &req.input_events,
         req.video_overlay_mode,
+        req.overlay_layout,
         &segments,
         speed,
         out_w,
