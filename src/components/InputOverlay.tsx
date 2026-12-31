@@ -134,9 +134,9 @@ export function InputOverlay({
         )}
         {showMouse && (
           <svg
-            width={mouseW}
+            width={mouseW * (68 / 62)}
             height={blockH}
-            viewBox="0 0 62 100"
+            viewBox="-6 0 68 100"
             aria-hidden="true"
             style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.45))" }}
           >
@@ -164,6 +164,17 @@ export function InputOverlay({
                 style={{ transition: "fill 75ms" }}
               />
               <rect x="30.4" y="0" width="1.2" height="42" fill="rgba(255,255,255,0.35)" />
+              <rect
+                x="-5"
+                y="51"
+                width="6"
+                height="14"
+                rx="3"
+                fill={mouseFill("Mouse5")}
+                stroke="rgba(255,255,255,0.35)"
+                strokeWidth="1"
+                style={{ transition: "fill 75ms" }}
+              />
               <rect x="4" y="41.4" width="54" height="1.2" fill="rgba(255,255,255,0.25)" />
               <rect
                 x="27.8"
@@ -177,6 +188,18 @@ export function InputOverlay({
                 style={{ transition: "fill 75ms" }}
               />
             </g>
+            {/* Side buttons (Mouse4 back / Mouse5 forward) on left edge */}
+            <rect
+              x="-5"
+              y="34"
+              width="6"
+              height="14"
+              rx="3"
+              fill={mouseFill("Mouse4")}
+              stroke="rgba(255,255,255,0.35)"
+              strokeWidth="1"
+              style={{ transition: "fill 75ms" }}
+            />
             <path
               d={shell}
               fill="none"
