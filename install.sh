@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="its-lemon/iKoch"
+REPO="ceqo-liu/od-clip"
 API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 ICON_URL="https://raw.githubusercontent.com/${REPO}/main/src-tauri/icons/128x128.png"
 
@@ -13,14 +13,14 @@ for arg in "$@"; do
       ;;
     -h|--help)
       cat <<'EOF'
-iKoch Linux quick installer
+OD Clip Linux quick installer
 
 Usage:
-  curl -fsSL https://raw.githubusercontent.com/its-lemon/iKoch/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/ceqo-liu/od-clip/main/install.sh | bash
   bash install.sh [--appimage]
 
 Options:
-  --appimage   Install the universal .AppImage to ~/.local/bin/ikoch even on Debian/Ubuntu
+  --appimage   Install the universal .AppImage to ~/.local/bin/od-clip even on Debian/Ubuntu
 EOF
       exit 0
       ;;
@@ -39,12 +39,12 @@ if [ "$ARCH" != "x86_64" ] && [ "$ARCH" != "amd64" ]; then
 fi
 
 if ! command -v curl >/dev/null 2>&1; then
-  echo "Error: 'curl' is required to download iKoch." >&2
+  echo "Error: 'curl' is required to download OD Clip." >&2
   exit 1
 fi
 
-echo "==> Fetching latest iKoch release from GitHub..."
-RELEASE_JSON="$(curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: iKoch-Installer" "$API_URL")"
+echo "==> Fetching latest OD Clip release from GitHub..."
+RELEASE_JSON="$(curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: OD Clip-Installer" "$API_URL")"
 
 extract_asset_url() {
   local pattern="$1"
@@ -65,7 +65,7 @@ if [ "$FORCE_APPIMAGE" -eq 0 ] && [ -f /etc/debian_version ] && command -v apt >
   curl -fL --progress-bar "$DEB_URL" -o "$TMP_DEB"
   echo "==> Installing via sudo apt install..."
   sudo apt install -y "$TMP_DEB"
-  echo "==> iKoch installed! Launch 'ikoch' from your terminal or application menu."
+  echo "==> OD Clip installed! Launch 'od-clip' from your terminal or application menu."
   exit 0
 fi
 
@@ -78,13 +78,13 @@ fi
 BIN_DIR="${HOME}/.local/bin"
 APP_DIR="${HOME}/.local/share/applications"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/128x128/apps"
-INSTALL_BIN="${BIN_DIR}/ikoch"
-DESKTOP_FILE="${APP_DIR}/ikoch.desktop"
-ICON_FILE="${ICON_DIR}/ikoch.png"
+INSTALL_BIN="${BIN_DIR}/od-clip"
+DESKTOP_FILE="${APP_DIR}/od-clip.desktop"
+ICON_FILE="${ICON_DIR}/od-clip.png"
 
 mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
 
-TMP_APP="$(mktemp "${BIN_DIR}/.ikoch.XXXXXX")"
+TMP_APP="$(mktemp "${BIN_DIR}/.od-clip.XXXXXX")"
 trap 'rm -f "$TMP_APP"' EXIT
 
 echo "==> Downloading AppImage: $APPIMAGE_URL"
@@ -97,25 +97,25 @@ curl -fsSL "$ICON_URL" -o "$ICON_FILE" >/dev/null 2>&1 || true
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=iKoch
+Name=OD Clip
 Comment=Lightweight open-source game replay recorder & clip editor
 Exec=${INSTALL_BIN}
 Icon=${ICON_FILE}
 Categories=AudioVideo;Video;Recorder;
 Terminal=false
-StartupWMClass=ikoch
+StartupWMClass=od-clip
 EOF
 
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
 fi
 
-echo "==> Installed iKoch AppImage to: ${INSTALL_BIN}"
+echo "==> Installed OD Clip AppImage to: ${INSTALL_BIN}"
 echo "==> Created desktop entry: ${DESKTOP_FILE}"
 case ":${PATH}:" in
   *":${BIN_DIR}:"*) ;;
   *)
-    echo "Note: add ${BIN_DIR} to your PATH to run 'ikoch' directly from any shell."
+    echo "Note: add ${BIN_DIR} to your PATH to run 'od-clip' directly from any shell."
     ;;
 esac
 echo "Tip: install 'gpu-screen-recorder' and 'ffmpeg' for best Wayland/X11 capture & editing."
