@@ -53,6 +53,8 @@ const TRACKED_KEYS: &[(i32, &str)] = &[
     (0x01, "MouseLeft"),   // VK_LBUTTON
     (0x02, "MouseRight"),  // VK_RBUTTON
     (0x04, "MouseMiddle"), // VK_MBUTTON
+    (0x05, "Mouse4"),      // VK_XBUTTON1 (side button, back)
+    (0x06, "Mouse5"),      // VK_XBUTTON2 (side button, forward)
 ];
 
 struct StampedEvent {
