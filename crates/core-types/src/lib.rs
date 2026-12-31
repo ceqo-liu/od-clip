@@ -25,7 +25,8 @@ pub use metadata::{
     ikoch_clip_trash_dir, ikoch_logs_dir, ikoch_sidecars_dir, ikoch_temp_dir,
     ikoch_thumbnails_dir, AdvancedExportRequest,
     AspectRatioPreset, AudioTrackMetadata, ClipMetadata, DiscordCompressRequest, DiscordPreset,
-    EditorCacheStats, ExportSizeEstimate, FrameScreenshotRequest, GalleryFilter, MarkerSource,
+    EditorCacheStats, ExportSizeEstimate, FrameScreenshotRequest, GalleryFilter, InputEvent,
+    MarkerSource,
     RecordingKind, SegmentRange, SessionMarker, TextOverlaySpec, TrackMixSpec,
     TrimAudioExportMode, TrimRequest, EXPORT_RESOLUTION_LADDER, MIN_VIDEO_BITRATE_KBPS,
 };
@@ -40,7 +41,7 @@ pub use settings::{
     CaptureTarget, CustomThemeColors, EditorCacheSettings, GameDetectionConfig,
     GpuVendorPreference, HdrMode, HotkeySettings, MicActivationMode, MicDeviceConfig, MonitorInfo,
     NotificationSettings, NotificationSoundConfig, NotificationSoundEntry, RateControlMode,
-    ReplayBufferSettings, ResolutionPreset, SoundSource, StorageSettings, UiCornerRadius,
+    ReplayBufferSettings, ResolutionPreset, SoundSource, StorageSettings, UiCornerRadius, VideoOverlayMode,
     UiDensity, UiScrollbarWidth, UiSettings, UiSidebarMode, VideoCodec, VideoSettings, WindowInfo,
     MAX_REPLAY_DURATION_SECS, MIN_REPLAY_DURATION_SECS, SETTINGS_SCHEMA_VERSION,
 };
@@ -174,6 +175,7 @@ mod tests {
                     cached_audio_path: None,
                 },
             ],
+            input_events: Vec::new(),
             markers: vec![SessionMarker {
                 id: Uuid::new_v4(),
                 timestamp_sec: 12.4,
