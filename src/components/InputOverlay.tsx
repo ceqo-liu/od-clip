@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { InputEvent, OverlayLayout, VideoOverlayMode } from "../types";
 
 // Keyboard layout shown on the overlay (rows of key ids, width in units).
@@ -53,6 +53,8 @@ interface InputOverlayProps {
   mode: VideoOverlayMode;
   currentTime: number;
   layout?: OverlayLayout;
+  /** Clip width/height, so overlay anchors to the actual video rect. */
+  aspectRatio?: number;
 }
 
 const CRIMSON = "#E11D48";
@@ -69,7 +71,19 @@ export function InputOverlay({
   mode,
   currentTime,
   layout,
+  aspectRatio,
 }: InputOverlayProps) {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setBox({ w: entry.contentRect.width, h: entry.contentRect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const sorted = useMemo(
     () => [...events].sort((a, b) => a.timestamp_sec - b.timestamp_sec),
     [events]
@@ -82,7 +96,14 @@ export function InputOverlay({
   const y = Math.min(100, Math.max(0, layout?.y_percent ?? 98));
   const opacity = Math.min(1, Math.max(0.1, layout?.opacity ?? 1));
 
-  const unit = 27 * scale;
+  // Match ffmpeg burn-in: unit = frameHeight / 22 * scale, measured on the
+  // displayed video rect so relative size is identical at any preview size.
+  const ar = aspectRatio && aspectRatio > 0 ? aspectRatio : 16 / 9;
+  const rectW = Math.min(box.w, box.h * ar);
+  const rectH = rectW / ar;
+  const rectX = (box.w - rectW) / 2;
+  const rectY = (box.h - rectH) / 2;
+  const unit = (rectH / 22) * scale;
   const gap = unit * 0.1;
   const blockH = 4 * unit + 3 * gap;
   const mouseW = blockH * 0.62;
@@ -91,12 +112,16 @@ export function InputOverlay({
     "M31 1.5 C47 1.5 58 13 59.5 30 C60.8 45 60.5 68 57 83 C54.5 94 45 99 31 99 C17 99 7.5 94 5 83 C1.5 68 1.2 45 2.5 30 C4 13 15 1.5 31 1.5 Z";
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    <div
+      ref={boxRef}
+      className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+    >
+      {rectH > 0 && (
       <div
         className="absolute flex items-end"
         style={{
-          left: `${x}%`,
-          top: `${y}%`,
+          left: rectX + (rectW * x) / 100,
+          top: rectY + (rectH * y) / 100,
           gap: gap * 2,
           opacity,
           transform: `translate(-${x}%, -${y}%)`,
@@ -116,7 +141,7 @@ export function InputOverlay({
                       style={{
                         width: units * unit + (units - 1) * gap,
                         height: unit,
-                        fontSize: Math.max(8, unit * 0.36),
+                        fontSize: unit * 0.36,
                         borderRadius: unit * 0.22,
                         background: active ? CRIMSON : KEY_BG,
                         boxShadow: `inset 0 0 0 1px ${
@@ -209,6 +234,7 @@ export function InputOverlay({
           </svg>
         )}
       </div>
+      )}
     </div>
   );
 }
