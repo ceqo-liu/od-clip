@@ -570,6 +570,7 @@ export const en = {
     hkSaveClip: "Save clip",
     hkToggleSession: "Start / stop recording",
     hkAddBookmark: "Add marker",
+    hkScreenshot: "Take screenshot",
     hkMicMute: "Mute / unmute microphone",
     hkPrivacy: "Private mode (pause recording)",
     pressKey: "Press a key...",
