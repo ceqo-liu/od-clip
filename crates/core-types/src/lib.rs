@@ -26,7 +26,7 @@ pub use metadata::{
     ikoch_thumbnails_dir, AdvancedExportRequest,
     AspectRatioPreset, AudioTrackMetadata, ClipMetadata, DiscordCompressRequest, DiscordPreset,
     EditorCacheStats, ExportSizeEstimate, FrameScreenshotRequest, GalleryFilter, InputEvent, OverlayLayout,
-    MarkerSource,
+    ColorFilterPreset, MarkerSource, SegmentTransition,
     RecordingKind, SegmentRange, SessionMarker, TextOverlaySpec, TrackMixSpec,
     TrimAudioExportMode, TrimRequest, EXPORT_RESOLUTION_LADDER, MIN_VIDEO_BITRATE_KBPS,
 };
