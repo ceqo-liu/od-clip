@@ -145,6 +145,16 @@ pub enum UiScrollbarWidth {
     Wide,
 }
 
+/// Which input devices the video overlay shows on clips.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VideoOverlayMode {
+    Keyboard,
+    Mouse,
+    #[default]
+    KeyboardMouse,
+}
+
 /// Visual layout customization options.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -184,6 +194,11 @@ pub struct AppSettings {
     /// Show "Playing <game> — with OD Clip" on the user's Discord profile.
     #[serde(default = "default_true")]
     pub discord_activity_enabled: bool,
+    /// Record gaming-key/mouse presses and show them as a video overlay.
+    #[serde(default)]
+    pub video_overlay_enabled: bool,
+    #[serde(default)]
+    pub video_overlay_mode: VideoOverlayMode,
     pub language: AppLanguage,
     pub theme: AppTheme,
     pub custom_theme: CustomThemeColors,
@@ -206,6 +221,8 @@ impl Default for AppSettings {
             launch_at_startup: false,
             check_updates_on_startup: false,
             discord_activity_enabled: true,
+            video_overlay_enabled: false,
+            video_overlay_mode: VideoOverlayMode::KeyboardMouse,
             language: AppLanguage::Id,
             theme: AppTheme::CrimsonPro,
             custom_theme: CustomThemeColors::default(),
