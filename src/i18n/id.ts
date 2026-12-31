@@ -354,6 +354,8 @@ export const id: Translations = {
     resizeStartHint: "Seret untuk menyesuaikan awal segmen",
     resizeEndHint: "Seret untuk menyesuaikan akhir segmen",
     deleteSegmentHint: "Hapus segmen ini (Del)",
+    zoomInHint: "Perbesar timeline",
+    zoomOutHint: "Perkecil timeline",
     noAudioNotice: "Tidak ada track audio ditemukan atau waveform masih dimuat",
     segmentOutOfClip: (sec: string) => `Di luar rentang (${sec}d)`,
     collapseTrackHint: "Ciutkan track",
