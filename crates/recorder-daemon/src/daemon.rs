@@ -6,6 +6,7 @@
 use crate::discord_rpc::DiscordActivity;
 use crate::game_detector::{GameDetectionTransition, GameDetector};
 use crate::hotkeys::{GlobalHotkeyService, HotkeyAction, HotkeyPress};
+use crate::input_recorder::InputRecorder;
 use crate::sounds::SoundCuePlayer;
 use crate::storage::{
     apply_temp_cache_policy, migrate_legacy_files_in_output_dir, prune_temp_cache_to_limit,
@@ -443,6 +444,7 @@ struct DaemonRuntime {
     privacy_mode: bool,
     active_game: Option<DetectedGameInfo>,
     discord_activity: DiscordActivity,
+    input_recorder: InputRecorder,
     active_session: Option<ActiveSessionTracker>,
     recent_replay_markers: VecDeque<StampedReplayMarker>,
     video_capture: Option<ActiveVideoCapture>,
@@ -1393,6 +1395,14 @@ impl DaemonRuntime {
             });
         }
 
+        let input_events = if self.settings.video_overlay_enabled && !self.privacy_mode {
+            let window_start =
+                created_at - ChronoDuration::milliseconds((duration_sec * 1000.0).round() as i64);
+            self.input_recorder.events_between(window_start, created_at)
+        } else {
+            Vec::new()
+        };
+
         ClipMetadata {
             id: Uuid::new_v4(),
             title,
@@ -1412,6 +1422,7 @@ impl DaemonRuntime {
             video_bitrate_kbps: self.settings.video.bitrate_kbps,
             audio_tracks,
             markers,
+            input_events,
             favorite: false,
             is_edited: false,
             tags: Vec::new(),
@@ -1548,6 +1559,11 @@ impl DaemonRuntime {
             self.buffering_requested =
                 !matches!(new_settings.capture.target, CaptureTarget::AutoGame)
                     || new_settings.replay_buffer.enabled;
+        }
+
+        if new_settings.video_overlay_enabled != self.settings.video_overlay_enabled {
+            self.input_recorder
+                .set_enabled(new_settings.video_overlay_enabled);
         }
 
         if new_settings.discord_activity_enabled != self.settings.discord_activity_enabled {
@@ -1943,6 +1959,7 @@ fn run_coordinator_loop(
     };
 
     let discord_activity_enabled = initial_settings.discord_activity_enabled;
+    let video_overlay_enabled = initial_settings.video_overlay_enabled;
     let mut rt = DaemonRuntime {
         game_detector: GameDetector::new(initial_settings.capture.games.clone()),
         settings: initial_settings,
@@ -1968,6 +1985,7 @@ fn run_coordinator_loop(
         privacy_mode: false,
         active_game: None,
         discord_activity: DiscordActivity::spawn(discord_activity_enabled),
+        input_recorder: InputRecorder::spawn(video_overlay_enabled),
         active_session: None,
         recent_replay_markers: VecDeque::new(),
         video_capture: None,
