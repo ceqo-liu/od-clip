@@ -572,6 +572,7 @@ export const id: Translations = {
     hkSaveClip: "Simpan clip",
     hkToggleSession: "Mulai / berhenti merekam",
     hkAddBookmark: "Tambah penanda",
+    hkScreenshot: "Ambil screenshot",
     hkMicMute: "Bisukan / aktifkan mikrofon",
     hkPrivacy: "Mode privat (jeda perekaman)",
     pressKey: "Tekan tombol...",
