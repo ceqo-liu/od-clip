@@ -446,7 +446,7 @@ struct DaemonRuntime {
     audio_app_tracks_present: Vec<(u8, String)>,
     /// Labels of auto-detected dynamic app slots, by slot index.
     dynamic_app_labels: Vec<(u8, String)>,
-    last_auto_app_poll: Option<Instant>,
+    auto_app_poller: auto_apps::AutoAppPoller,
     buffering_requested: bool,
     pending_session_start: bool,
     privacy_mode: bool,
@@ -632,7 +632,9 @@ impl DaemonRuntime {
                 self.router_has_headers = false;
             }
             (Some(target), false) => {
-                self.sync_audio_bridge();
+                // Video first: audio pipeline start (WASAPI enumeration,
+                // device opens) can block and must never gate the replay
+                // buffer coming up.
                 match ActiveVideoCapture::start(
                     target,
                     &self.settings,
@@ -640,7 +642,10 @@ impl DaemonRuntime {
                     self.next_video_epoch_base,
                     self.pipe_tx.clone(),
                 ) {
-                    Ok(cap) => self.video_capture = Some(cap),
+                    Ok(cap) => {
+                        self.video_capture = Some(cap);
+                        self.sync_audio_bridge();
+                    }
                     Err(err) => {
                         warn!("Capture start deferred: {err}");
                         #[cfg(target_os = "linux")]
@@ -1915,6 +1920,7 @@ impl DaemonRuntime {
     }
 
     fn shutdown(mut self) {
+        self.auto_app_poller.stop();
         if self.active_session.is_some() {
             self.stop_session_internal();
         }
@@ -2028,7 +2034,7 @@ fn run_coordinator_loop(
         audio_sec_present: false,
         audio_app_tracks_present: Vec::new(),
         dynamic_app_labels: Vec::new(),
-        last_auto_app_poll: None,
+        auto_app_poller: auto_apps::AutoAppPoller::spawn(),
         buffering_requested: buffering_default,
         pending_session_start: false,
         privacy_mode: false,
