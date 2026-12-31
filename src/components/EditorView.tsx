@@ -29,11 +29,13 @@ import type {
   AppLanguage,
   AppSettings,
   ClipMetadata,
+  ColorFilterPreset,
   DiscordPreset,
   ExportSizeEstimate,
   PreparedEditorMedia,
   ReplacedClipResult,
   SegmentRange,
+  SegmentTransition,
   OverlayLayout,
   TrackKind,
   TrackMixSpec,
@@ -54,7 +56,11 @@ import { trackTheme } from "../utils/trackTheme";
 import { sliderFillStyle } from "./AccentSlider";
 import { TimelinePanel } from "./TimelinePanel";
 import { InputOverlay } from "./InputOverlay";
-import { EffectsPanel, OverlayPanel } from "./EditorOverlayPanel";
+import {
+  EffectsPanel,
+  OverlayPanel,
+  type TextEffectState,
+} from "./EditorOverlayPanel";
 
 // Mixer sliders use half the track for 0–100% and the other half for 100–500% boost,
 // so normal levels are easy to set precisely.
@@ -67,6 +73,15 @@ function mixerSliderToVolume(pos: number): number {
   const p = Math.max(0, Math.min(200, pos));
   return p <= 100 ? p / 100 : 1 + ((p - 100) / 100) * 4;
 }
+
+const COLOR_FILTER_CSS: Record<ColorFilterPreset, string> = {
+  normal: "none",
+  vivid: "saturate(1.35) contrast(1.08)",
+  warm: "sepia(0.35) saturate(1.1) hue-rotate(-8deg)",
+  cool: "saturate(1.05) hue-rotate(12deg) brightness(1.02)",
+  black_white: "grayscale(1) contrast(1.05)",
+  cinematic: "contrast(1.12) saturate(0.82) brightness(0.98)",
+};
 
 interface EditorViewProps {
   clip: ClipMetadata | null;
@@ -212,6 +227,16 @@ export function EditorView({
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [fadeInSec, setFadeInSec] = useState(0);
   const [fadeOutSec, setFadeOutSec] = useState(0);
+  const [textEffect, setTextEffect] = useState<TextEffectState>({
+    text: "",
+    position: "bottom",
+    size: 56,
+    color: "#FFFFFF",
+    startSec: "",
+    endSec: "",
+  });
+  const [colorFilter, setColorFilter] = useState<ColorFilterPreset>("normal");
+  const [transition, setTransition] = useState<SegmentTransition>("none");
   const [rightTab, setRightTab] = useState<
     "trim" | "mixer" | "overlay" | "effects"
   >("trim");
@@ -1262,6 +1287,53 @@ export function EditorView({
     });
   };
 
+  const buildTextOverlays = () => {
+    const text = textEffect.text.trim();
+    if (!text) return [];
+    const parse = (v: string) => {
+      const n = Number(v);
+      return v.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    return [
+      {
+        text,
+        x_norm: 0.5,
+        y_norm:
+          textEffect.position === "top"
+            ? 0.06
+            : textEffect.position === "center"
+              ? 0.5
+              : 0.92,
+        font_size: textEffect.size,
+        color_hex: textEffect.color,
+        start_sec: parse(textEffect.startSec),
+        end_sec: parse(textEffect.endSec),
+      },
+    ];
+  };
+
+  // Source playhead mapped to output seconds (kept segments, speed applied),
+  // so the text preview follows the same start/end the export burns in.
+  const outputTimeSec = (() => {
+    const sorted = [...segments].sort((a, b) => a.start_sec - b.start_sec);
+    let acc = 0;
+    for (const seg of sorted) {
+      if (currentTime >= seg.start_sec && currentTime <= seg.end_sec) {
+        return (acc + (currentTime - seg.start_sec)) / playbackSpeed;
+      }
+      acc += seg.end_sec - seg.start_sec;
+    }
+    return null;
+  })();
+  const textPreviewVisible = (() => {
+    if (!textEffect.text.trim() || outputTimeSec === null) return false;
+    const start = Number(textEffect.startSec);
+    const end = Number(textEffect.endSec);
+    if (textEffect.startSec.trim() !== "" && outputTimeSec < start) return false;
+    if (textEffect.endSec.trim() !== "" && outputTimeSec > end) return false;
+    return true;
+  })();
+
   const handleFastTrim = async (mode: "replace" | "new" | "copy") => {
     const replaceOriginal = mode === "replace";
     const sorted = [...segments].sort((a, b) => a.start_sec - b.start_sec);
@@ -1309,6 +1381,9 @@ export function EditorView({
         input_events: overlayEnabled ? (clip.input_events ?? []) : [],
         video_overlay_mode: overlayEnabled ? overlayMode : null,
         overlay_layout: overlayLayout,
+        text_overlays: buildTextOverlays(),
+        color_filter: colorFilter,
+        transition,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1394,7 +1469,7 @@ export function EditorView({
         segments,
         playback_speed: playbackSpeed,
         aspect_ratio: "original" as const,
-        text_overlays: [],
+        text_overlays: buildTextOverlays(),
         fade_in_sec: fadeInSec,
         fade_out_sec: fadeOutSec,
         track_mix: toTrackMixSpec(),
@@ -1408,6 +1483,8 @@ export function EditorView({
         input_events: overlayEnabled ? (clip.input_events ?? []) : [],
         video_overlay_mode: overlayEnabled ? overlayMode : null,
         overlay_layout: overlayLayout,
+        color_filter: colorFilter,
+        transition,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1520,7 +1597,7 @@ export function EditorView({
                 : "rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.65)] ring-1 ring-white/[0.06]"
             }`}
           >
-            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black [container-type:inline-size]">
               {!isReplacing && (
                 <video
                   key={`${clip.file_path}-${mediaReloadNonce}-${playbackProxyPath ? "proxy" : "src"}`}
@@ -1691,8 +1768,41 @@ export function EditorView({
                   }}
                   onClick={() => void togglePlay()}
                   onDoubleClick={() => void toggleFullscreen()}
+                  style={{ filter: COLOR_FILTER_CSS[colorFilter] }}
                   className="h-full w-full cursor-pointer object-contain"
                 />
+              )}
+              {textPreviewVisible && (
+                <div
+                  className="pointer-events-none absolute inset-x-0 z-10 flex justify-center px-4"
+                  style={{
+                    top:
+                      textEffect.position === "top"
+                        ? "4%"
+                        : textEffect.position === "center"
+                          ? "50%"
+                          : undefined,
+                    bottom:
+                      textEffect.position === "bottom" ? "4%" : undefined,
+                    transform:
+                      textEffect.position === "center"
+                        ? "translateY(-50%)"
+                        : undefined,
+                  }}
+                >
+                  <span
+                    className="text-center font-semibold leading-tight"
+                    style={{
+                      color: textEffect.color,
+                      // font_size is authored against a 1920-wide frame.
+                      fontSize: `${(textEffect.size / 19.2).toFixed(2)}cqw`,
+                      textShadow:
+                        "2px 0 0 rgba(0,0,0,0.85), -2px 0 0 rgba(0,0,0,0.85), 0 2px 0 rgba(0,0,0,0.85), 0 -2px 0 rgba(0,0,0,0.85)",
+                    }}
+                  >
+                    {textEffect.text}
+                  </span>
+                </div>
               )}
               {overlayEnabled && (clip.input_events?.length ?? 0) > 0 && (
                 <InputOverlay
@@ -2000,6 +2110,12 @@ export function EditorView({
                 fadeOutSec={fadeOutSec}
                 onFadeInChange={setFadeInSec}
                 onFadeOutChange={setFadeOutSec}
+                textEffect={textEffect}
+                onTextEffectChange={setTextEffect}
+                colorFilter={colorFilter}
+                onColorFilterChange={setColorFilter}
+                transition={transition}
+                onTransitionChange={setTransition}
               />
             </div>
           )}
