@@ -202,6 +202,7 @@ export interface HotkeySettings {
   save_clip: string;
   toggle_session: string;
   add_bookmark: string;
+  screenshot: string;
   toggle_mic_mute: string;
   toggle_privacy_mode: string;
 }
