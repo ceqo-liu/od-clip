@@ -742,6 +742,40 @@ impl DaemonRuntime {
         self.publish_state_snapshot();
     }
 
+    fn take_screenshot(&mut self) {
+        if self.privacy_mode {
+            return;
+        }
+        let (game_name, _, _) = self.current_game_labels();
+        let hwnd = self.active_game.as_ref().map_or(0, |g| g.hwnd as i64);
+        let dir = self.settings.storage.output_dir.join("Screenshots");
+        let id = matches!(self.settings.language, AppLanguage::Id);
+        match crate::screenshot::capture_screenshot_png(&dir, &game_name, hwnd) {
+            Ok(path) => {
+                info!("Screenshot saved: {}", path.display());
+                self.play_sound(SoundNotificationKind::ClipSaved);
+                let _ = self.evt_tx.try_send(RecorderEvent::ShowOverlayToast {
+                    kind: ToastKind::Success,
+                    title: if id { "Screenshot Tersimpan" } else { "Screenshot Saved" }
+                        .to_string(),
+                    message: path
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default(),
+                });
+            }
+            Err(err) => {
+                warn!("Screenshot failed: {err}");
+                let _ = self.evt_tx.try_send(RecorderEvent::ShowOverlayToast {
+                    kind: ToastKind::Error,
+                    title: if id { "Screenshot Gagal" } else { "Screenshot Failed" }
+                        .to_string(),
+                    message: err,
+                });
+            }
+        }
+    }
+
     fn add_bookmark(&mut self, label: Option<String>, source: MarkerSource) {
         let now = Utc::now();
         let clean_label = label.unwrap_or_else(|| {
@@ -1679,6 +1713,7 @@ impl DaemonRuntime {
             RecorderCommand::AddBookmark { label } => {
                 self.add_bookmark(label, MarkerSource::Hotkey);
             }
+            RecorderCommand::TakeScreenshot => self.take_screenshot(),
             RecorderCommand::SetGameMuted { muted } => {
                 self.settings.audio.game_muted = muted;
                 *self.settings_lock.write() = self.settings.clone();
@@ -1918,6 +1953,7 @@ fn hotkey_command(action: HotkeyAction) -> RecorderCommand {
         HotkeyAction::SaveClip => RecorderCommand::SaveReplayClip,
         HotkeyAction::ToggleSession => RecorderCommand::ToggleSession,
         HotkeyAction::AddBookmark => RecorderCommand::AddBookmark { label: None },
+        HotkeyAction::TakeScreenshot => RecorderCommand::TakeScreenshot,
         HotkeyAction::ToggleMicMute => RecorderCommand::ToggleMicMuted,
         HotkeyAction::TogglePrivacyMode => RecorderCommand::TogglePrivacyMode,
     }
