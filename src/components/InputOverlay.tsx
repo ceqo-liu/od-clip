@@ -189,17 +189,6 @@ export function InputOverlay({
                 style={{ transition: "fill 75ms" }}
               />
               <rect x="30.4" y="0" width="1.2" height="42" fill="rgba(255,255,255,0.35)" />
-              <rect
-                x="-5"
-                y="51"
-                width="6"
-                height="14"
-                rx="3"
-                fill={mouseFill("Mouse5")}
-                stroke="rgba(255,255,255,0.35)"
-                strokeWidth="1"
-                style={{ transition: "fill 75ms" }}
-              />
               <rect x="4" y="41.4" width="54" height="1.2" fill="rgba(255,255,255,0.25)" />
               <rect
                 x="27.8"
@@ -225,6 +214,17 @@ export function InputOverlay({
               strokeWidth="1"
               style={{ transition: "fill 75ms" }}
             />
+            <rect
+              x="-5"
+              y="51"
+              width="6"
+              height="14"
+              rx="3"
+              fill={mouseFill("Mouse5")}
+              stroke="rgba(255,255,255,0.35)"
+              strokeWidth="1"
+              style={{ transition: "fill 75ms" }}
+              />
             <path
               d={shell}
               fill="none"
