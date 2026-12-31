@@ -463,6 +463,9 @@ export interface TrimRequest {
   input_events?: InputEvent[];
   video_overlay_mode?: VideoOverlayMode | null;
   overlay_layout?: OverlayLayout;
+  text_overlays?: TextOverlaySpec[];
+  color_filter?: ColorFilterPreset;
+  transition?: SegmentTransition;
 }
 
 export type DiscordPreset =
@@ -507,6 +510,16 @@ export type AspectRatioPreset =
   | "vertical9x16_blurred"
   | "square1x1";
 
+export type ColorFilterPreset =
+  | "normal"
+  | "vivid"
+  | "warm"
+  | "cool"
+  | "black_white"
+  | "cinematic";
+
+export type SegmentTransition = "none" | "fade" | "slide_left";
+
 export interface TextOverlaySpec {
   text: string;
   x_norm: number;
@@ -546,6 +559,8 @@ export interface AdvancedExportRequest {
   input_events?: InputEvent[];
   video_overlay_mode?: VideoOverlayMode | null;
   overlay_layout?: OverlayLayout;
+  color_filter?: ColorFilterPreset;
+  transition?: SegmentTransition;
 }
 
 export interface FrameScreenshotRequest {
