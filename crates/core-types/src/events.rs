@@ -132,6 +132,7 @@ pub enum RecorderCommand {
     StopSession,
     ToggleSession,
     AddBookmark { label: Option<String> },
+    TakeScreenshot,
     SetGameMuted { muted: bool },
     ToggleGameMuted,
     SetMicMuted { muted: bool },
