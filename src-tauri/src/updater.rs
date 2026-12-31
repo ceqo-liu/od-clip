@@ -46,7 +46,7 @@ fn curl_command() -> Command {
     }
 }
 const GITHUB_LATEST_RELEASE_URL: &str =
-    "https://api.github.com/repos/its-lemon/iKoch/releases/latest";
+    "https://api.github.com/repos/ceqo-liu/od-clip/releases/latest";
 
 /// Metadata returned to the UI after querying GitHub Releases.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,22 +60,8 @@ pub struct UpdateInfo {
     pub html_url: String,
 }
 
-/// Queries GitHub Releases for the latest `iKoch` version and compares against `current_version`.
+/// Queries GitHub Releases for the latest OD Clip version and compares against `current_version`.
 pub fn check_for_updates(current_version: &str) -> Result<UpdateInfo, String> {
-    // OD Clip has no release channel yet; never offer upstream iKoch builds.
-    // Re-enable by pointing GITHUB_LATEST_RELEASE_URL at the OD Clip repo.
-    const UPDATE_CHANNEL_ENABLED: bool = false;
-    if !UPDATE_CHANNEL_ENABLED {
-        return Ok(UpdateInfo {
-            has_update: false,
-            current_version: normalize_version_str(current_version),
-            latest_version: normalize_version_str(current_version),
-            release_notes: String::new(),
-            download_url: None,
-            installer_name: None,
-            html_url: "https://ophelia.my.id".to_string(),
-        });
-    }
     let resp_path =
         std::env::temp_dir().join(format!("ikoch_update_check_{}.json", std::process::id()));
 
