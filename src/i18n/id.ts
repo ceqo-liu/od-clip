@@ -448,6 +448,13 @@ export const id: Translations = {
     releaseDelayLabel: "Jeda pelepasan",
 
     overlayAndSoundTitle: "Notifikasi & Suara di Layar",
+    videoOverlayTitle: "Overlay Video",
+    videoOverlayLabel: "Overlay keyboard / mouse",
+    videoOverlayHint: "Menampilkan tombol game dan mouse Anda pada clip. Hanya tombol game tertentu yang dicatat — teks ketikan dan kata sandi Anda tidak pernah dicatat.",
+    videoOverlayModeLabel: "Mode overlay",
+    videoOverlayKeyboard: "Keyboard",
+    videoOverlayMouse: "Mouse",
+    videoOverlayKeyboardMouse: "Keyboard + Mouse",
     toastOverlayLabel: "Tampilkan notifikasi di layar",
     toastOverlayHint: "Kartu di sudut layar, tidak pernah menghalangi game",
     rodioSoundLabel: "Suara peristiwa",
