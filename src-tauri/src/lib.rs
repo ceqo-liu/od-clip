@@ -169,6 +169,8 @@ pub fn run() {
             commands::toggle_clip_favorite,
             commands::rename_clip,
             commands::delete_clip,
+            commands::list_screenshots,
+            commands::delete_screenshot,
             commands::restore_trash_entry,
             commands::empty_clip_trash_now,
             commands::run_storage_cleanup_now,
