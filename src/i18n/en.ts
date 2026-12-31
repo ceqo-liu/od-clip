@@ -444,6 +444,9 @@ export const en = {
     collapsedTracksDesc:
       "Chosen tracks open as narrow strips. You can also collapse or expand a track by clicking its name on the timeline.",
     appAudioTitle: "Sound from Individual Apps",
+    autoAppAudioLabel: "Automatic per-app tracks",
+    autoAppAudioHint:
+      "Apps that actually produce sound while recording (Discord, browser, WhatsApp, Spotify, and similar) automatically get their own track in the editor mixer, up to 4 apps. Apps you configure manually take precedence.",
     appAudioAddChannel: "+ Add app",
     appAudioPickRunning: "+ Pick from running",
     appAudioEmpty:
