@@ -63,7 +63,7 @@ impl AudioPipelineHandle {
     /// Assigns a preallocated dynamic slot to an auto-detected app and starts
     /// capturing it. Returns the slot index, the existing index if this app is
     /// already assigned, or `None` when no dynamic slot is free.
-    pub fn assign_dynamic_app_slot(&self, label: &str, exe_name: &str) -> Option<u8> {
+    pub fn assign_dynamic_app_slot(&self, label: &str, exe_name: &str, pid: u32) -> Option<u8> {
         if self.stop_flag.load(Ordering::Relaxed) {
             return None;
         }
@@ -98,8 +98,9 @@ impl AudioPipelineHandle {
         let _ = self
             .mixer_cmd_tx
             .send(MixerControl::ActivateAppSlot { slot_idx });
-        if let Ok(Some(session)) =
-            find_best_pid_for_processes(std::slice::from_ref(&exe_name.to_string()))
+        // The caller already enumerated sessions and knows the pid;
+        // re-enumerating here would block the coordinator thread again.
+        // The capture loop re-resolves by process name if this pid dies.
         {
             let (cmd_tx, cmd_rx) = bounded(8);
             running.store(true, Ordering::Relaxed);
@@ -115,7 +116,7 @@ impl AudioPipelineHandle {
                     let clock = self.clock;
                     let base_pts = Arc::clone(&self.base_pts_us);
                     let stop = Arc::clone(&self.stop_flag);
-                    let initial_pid = session.pid;
+                    let initial_pid = pid;
                     move || {
                         run_app_slot_capture_loop(
                             slot_idx,
