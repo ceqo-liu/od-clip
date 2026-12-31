@@ -6,9 +6,9 @@ use crate::ffmpeg_overlay::{format_drawtext_filter, input_overlay_filters};
 use crate::webhook::send_file_to_discord_webhook;
 use chrono::Utc;
 use core_types::{
-    choose_scaled_resolution, AdvancedExportRequest, AspectRatioPreset, AudioTrackMetadata,
+    choose_scaled_resolution, AdvancedExportRequest, AspectRatioPreset, AudioTrackMetadata, ColorFilterPreset,
     ClipMetadata, DiscordCompressRequest, FrameScreenshotRequest, RecordingKind, SegmentRange,
-    TrackKind, TrackMixSpec, TrimAudioExportMode, TrimRequest, VideoCodec,
+    SegmentTransition, TrackKind, TrackMixSpec, TrimAudioExportMode, TrimRequest, VideoCodec,
     MIN_VIDEO_BITRATE_KBPS,
 };
 #[cfg(test)]
@@ -737,6 +737,85 @@ pub fn capture_frame_png(req: &FrameScreenshotRequest) -> Result<PathBuf, String
     Ok(req.output_png_path.clone())
 }
 
+/// FFmpeg filter chain for a color preset (empty for Normal).
+fn color_filter_chain(preset: ColorFilterPreset) -> Option<&'static str> {
+    match preset {
+        ColorFilterPreset::Normal => None,
+        ColorFilterPreset::Vivid => Some("eq=saturation=1.35:contrast=1.08"),
+        ColorFilterPreset::Warm => {
+            Some("colorbalance=rs=0.12:gs=0.04:bs=-0.12:rm=0.08:bm=-0.08,eq=saturation=1.10")
+        }
+        ColorFilterPreset::Cool => {
+            Some("colorbalance=rs=-0.10:gs=0.02:bs=0.14:rm=-0.06:bm=0.10,eq=saturation=1.05")
+        }
+        ColorFilterPreset::BlackWhite => Some("hue=s=0,eq=contrast=1.05"),
+        ColorFilterPreset::Cinematic => Some(
+            "eq=contrast=1.12:saturation=0.82:brightness=-0.02,colorbalance=rs=-0.06:bs=0.08:rh=0.08:bh=-0.06",
+        ),
+    }
+}
+
+/// Effective xfade length: 0 when disabled, single segment, or any segment is
+/// too short to host the transition (falls back to plain concat).
+fn effective_transition_sec(transition: SegmentTransition, segments: &[SegmentRange]) -> f64 {
+    let d = transition.duration_sec();
+    if d <= 0.0 || segments.len() < 2 {
+        return 0.0;
+    }
+    if segments.iter().any(|s| s.end_sec - s.start_sec <= d + 0.05) {
+        return 0.0;
+    }
+    d
+}
+
+/// Joins trimmed segment labels `[vt{i}]` into `[vcat]` via xfade chain.
+/// Caller must have normalized each segment (format/setsar/settb).
+fn push_xfade_chain(
+    parts: &mut Vec<String>,
+    transition: SegmentTransition,
+    segments: &[SegmentRange],
+    d: f64,
+    label_prefix: &str,
+    out_label: &str,
+) {
+    let name = transition.xfade_name().unwrap_or("fade");
+    let mut prev = format!("[{label_prefix}0]");
+    let mut elapsed = segments[0].end_sec - segments[0].start_sec;
+    for i in 1..segments.len() {
+        let offset = (elapsed - d).max(0.0);
+        let out = if i == segments.len() - 1 {
+            out_label.to_string()
+        } else {
+            format!("[xf{i}]")
+        };
+        parts.push(format!(
+            "{prev}[{label_prefix}{i}]xfade=transition={name}:duration={d:.3}:offset={offset:.3}{out}"
+        ));
+        elapsed += (segments[i].end_sec - segments[i].start_sec) - d;
+        prev = out;
+    }
+}
+
+/// Audio counterpart of xfade: acrossfade chain over `[at_{key}_{i}]` labels.
+fn push_acrossfade_chain(
+    parts: &mut Vec<String>,
+    count: usize,
+    d: f64,
+    key: &str,
+    out_label: &str,
+) {
+    let mut prev = format!("[at_{key}_0]");
+    for i in 1..count {
+        let out = if i == count - 1 {
+            out_label.to_string()
+        } else {
+            format!("[af_{key}_{i}]")
+        };
+        parts.push(format!("{prev}[at_{key}_{i}]acrossfade=d={d:.3}{out}"));
+        prev = out;
+    }
+}
+
 /// Sorts, clamps, and merges contiguous kept segments so a split that did not
 /// remove anything still uses the single-pass fast trim path.
 fn normalize_trim_segments(req: &TrimRequest) -> Vec<SegmentRange> {
@@ -789,16 +868,37 @@ fn build_trim_segments_filter(
         v_splits.push_str(&format!("[vs{i}]"));
     }
     parts.push(format!("[0:v:0]split={count}{v_splits}"));
+    let trans_d = effective_transition_sec(req.transition, segments);
+    // xfade needs identical format/SAR/timebase on every input.
+    let v_norm = if trans_d > 0.0 {
+        ",format=yuv420p,setsar=1,settb=AVTB"
+    } else {
+        ""
+    };
     let mut v_concat = String::new();
     for (i, seg) in segments.iter().enumerate() {
         parts.push(format!(
-            "[vs{i}]trim=start={:.3}:end={:.3},setpts=PTS-STARTPTS[vt{i}]",
+            "[vs{i}]trim=start={:.3}:end={:.3},setpts=PTS-STARTPTS{v_norm}[vt{i}]",
             seg.start_sec.max(0.0),
             seg.end_sec
         ));
         v_concat.push_str(&format!("[vt{i}]"));
     }
-    let overlay = input_overlay_filters(
+    if trans_d > 0.0 {
+        push_xfade_chain(&mut parts, req.transition, segments, trans_d, "vt", "[vcat]");
+    } else {
+        parts.push(format!("{v_concat}concat=n={count}:v=1:a=0[vcat]"));
+    }
+    let mut v_post: Vec<String> = Vec::new();
+    if let Some(chain) = color_filter_chain(req.color_filter) {
+        v_post.push(chain.to_string());
+    }
+    for overlay in &req.text_overlays {
+        if !overlay.text.trim().is_empty() {
+            v_post.push(format_drawtext_filter(overlay));
+        }
+    }
+    v_post.extend(input_overlay_filters(
         &req.input_events,
         req.video_overlay_mode,
         req.overlay_layout,
@@ -806,12 +906,11 @@ fn build_trim_segments_filter(
         1.0,
         probed.width,
         probed.height,
-    );
-    if overlay.is_empty() {
-        parts.push(format!("{v_concat}concat=n={count}:v=1:a=0[vout]"));
+    ));
+    if v_post.is_empty() {
+        parts.push("[vcat]null[vout]".to_string());
     } else {
-        parts.push(format!("{v_concat}concat=n={count}:v=1:a=0[vcat]"));
-        parts.push(format!("[vcat]{}[vout]", overlay.join(",")));
+        parts.push(format!("[vcat]{}[vout]", v_post.join(",")));
     }
 
     let mut audio_outs: Vec<TrimSegmentAudioOut> = Vec::new();
@@ -820,7 +919,7 @@ fn build_trim_segments_filter(
         for (idx, st) in probed.audio_streams.iter().enumerate() {
             let key = format!("s{idx}");
             let source = format!("[0:a:{}]", st.ordinal);
-            let label = push_trim_audio_segments(&mut parts, &source, &key, segments);
+            let label = push_trim_audio_segments(&mut parts, &source, &key, segments, trans_d);
             let handler = if st.label.is_empty() {
                 format!("Track {}", idx + 1)
             } else {
@@ -878,7 +977,7 @@ fn build_trim_segments_filter(
                 ));
                 "[amix_src]".to_string()
             };
-            let label = push_trim_audio_segments(&mut parts, &mix_src, "mix", segments);
+            let label = push_trim_audio_segments(&mut parts, &mix_src, "mix", segments, trans_d);
             audio_outs.push(TrimSegmentAudioOut {
                 label,
                 handler_name: "Mixed Audio".to_string(),
@@ -902,7 +1001,7 @@ fn build_trim_segments_filter(
             .unwrap_or(0);
         if !probed.audio_streams.is_empty() {
             let source = format!("[0:a:{ordinal}]");
-            let label = push_trim_audio_segments(&mut parts, &source, "only", segments);
+            let label = push_trim_audio_segments(&mut parts, &source, "only", segments, trans_d);
             audio_outs.push(TrimSegmentAudioOut {
                 label,
                 handler_name: handler.to_string(),
@@ -919,6 +1018,7 @@ fn push_trim_audio_segments(
     source: &str,
     key: &str,
     segments: &[SegmentRange],
+    trans_d: f64,
 ) -> String {
     let count = segments.len();
     let mut split_labels = String::new();
@@ -937,7 +1037,11 @@ fn push_trim_audio_segments(
         concat_labels.push_str(&format!("[at_{key}_{i}]"));
     }
     let label = format!("[aout_{key}]");
-    parts.push(format!("{concat_labels}concat=n={count}:v=0:a=1{label}"));
+    if trans_d > 0.0 && count > 1 {
+        push_acrossfade_chain(parts, count, trans_d, key, &label);
+    } else {
+        parts.push(format!("{concat_labels}concat=n={count}:v=0:a=1{label}"));
+    }
     label
 }
 
@@ -951,7 +1055,10 @@ pub fn run_fast_trim(req: &TrimRequest) -> Result<PathBuf, String> {
         return Err("Trim needs at least one segment with end_sec > start_sec".to_string());
     }
     let has_overlay = req.video_overlay_mode.is_some() && !req.input_events.is_empty();
-    let single_segment = segments.len() == 1 && !has_overlay;
+    let has_effects = has_overlay
+        || req.color_filter != ColorFilterPreset::Normal
+        || req.text_overlays.iter().any(|o| !o.text.trim().is_empty());
+    let single_segment = segments.len() == 1 && !has_effects;
     if let Some(parent) = req.output_path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|e| format!("create_dir_all failed: {e}"))?;
@@ -1295,6 +1402,8 @@ pub fn run_discord_compress(
         input_events: Vec::new(),
         video_overlay_mode: None,
         overlay_layout: Default::default(),
+        color_filter: Default::default(),
+        transition: Default::default(),
     };
     run_advanced_export(&adv)
 }
@@ -1332,7 +1441,10 @@ pub fn build_advanced_filter_graph(
 
     let speed = f64::from(req.playback_speed.clamp(0.25, 4.0));
     let total_src_sec: f64 = segments.iter().map(|s| s.end_sec - s.start_sec).sum();
-    let out_duration_sec = (total_src_sec / speed).max(0.05);
+    // xfade overlaps neighbours, shortening the output; speed then scales it.
+    let trans_d = effective_transition_sec(req.transition, &segments);
+    let joined_src_sec = total_src_sec - trans_d * (segments.len().saturating_sub(1) as f64);
+    let out_duration_sec = (joined_src_sec / speed).max(0.05);
 
     let active_audio: Vec<(usize, f32)> =
         resolve_active_audio_mix(&req.track_mix, &probed.audio_streams);
@@ -1416,10 +1528,15 @@ pub fn build_advanced_filter_graph(
             parts.push(format!("[amix_src]asplit={seg_count}{a_splits}"));
         }
 
+        let v_norm = if trans_d > 0.0 {
+            ",format=yuv420p,setsar=1,settb=AVTB"
+        } else {
+            ""
+        };
         let mut concat_inputs = String::new();
         for (i, seg) in segments.iter().enumerate() {
             parts.push(format!(
-                "[vs{i}]trim=start={:.3}:end={:.3},setpts=PTS-STARTPTS[vt{i}]",
+                "[vs{i}]trim=start={:.3}:end={:.3},setpts=PTS-STARTPTS{v_norm}[vt{i}]",
                 seg.start_sec.max(0.0),
                 seg.end_sec
             ));
@@ -1434,7 +1551,22 @@ pub fn build_advanced_filter_graph(
                 concat_inputs.push_str(&format!("[vt{i}]"));
             }
         }
-        if has_audio {
+        if trans_d > 0.0 {
+            push_xfade_chain(&mut parts, req.transition, &segments, trans_d, "vt", "[vcat]");
+            if has_audio {
+                // acrossfade labels are [at{i}], keyed without underscore here.
+                let mut prev = "[at0]".to_string();
+                for i in 1..seg_count {
+                    let out = if i == seg_count - 1 {
+                        "[acat]".to_string()
+                    } else {
+                        format!("[af{i}]")
+                    };
+                    parts.push(format!("{prev}[at{i}]acrossfade=d={trans_d:.3}{out}"));
+                    prev = out;
+                }
+            }
+        } else if has_audio {
             parts.push(format!(
                 "{concat_inputs}concat=n={seg_count}:v=1:a=1[vcat][acat]"
             ));
@@ -1473,6 +1605,9 @@ pub fn build_advanced_filter_graph(
 
     // 4. Text overlays (drawtext) + Video Fade In / Fade Out.
     let mut v_post_ops: Vec<String> = Vec::new();
+    if let Some(chain) = color_filter_chain(req.color_filter) {
+        v_post_ops.push(chain.to_string());
+    }
     for overlay in &req.text_overlays {
         if overlay.text.trim().is_empty() {
             continue;
