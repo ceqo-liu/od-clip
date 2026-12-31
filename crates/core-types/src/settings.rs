@@ -765,6 +765,10 @@ pub struct AudioSettings {
     /// User-configured per-application audio capture slots (empty by default).
     #[serde(default)]
     pub app_audio_slots: Vec<AppAudioSlotConfig>,
+    /// Automatically give apps that actually produce sound (Discord, browser,
+    /// WhatsApp, Spotify, ...) their own editor track, up to 4 dynamic slots.
+    #[serde(default = "default_true")]
+    pub auto_app_audio_tracks: bool,
     /// Timeline track keys (for example `audio_mic`) that open collapsed in the Editor.
     #[serde(default)]
     pub collapsed_timeline_tracks: Vec<String>,
@@ -797,6 +801,7 @@ impl Default for AudioSettings {
             separate_tracks: true,
             apply_volumes_to_editor: true,
             app_audio_slots: Vec::new(),
+            auto_app_audio_tracks: true,
             collapsed_timeline_tracks: Vec::new(),
         }
     }
