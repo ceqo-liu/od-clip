@@ -699,6 +699,105 @@ pub fn delete_clip(state: State<'_, AppState>, video_path: String) -> Result<Str
     move_clip_files_to_trash(Path::new(&video_path), &trash_root, retention)
 }
 
+/// One screenshot PNG from `<output_dir>/Screenshots`.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ScreenshotInfo {
+    pub name: String,
+    pub path: String,
+    pub created_at: String,
+    pub file_size_bytes: u64,
+    pub width: u32,
+    pub height: u32,
+}
+
+fn screenshots_dir(state: &AppState) -> PathBuf {
+    state
+        .current_settings()
+        .storage
+        .output_dir
+        .join("Screenshots")
+}
+
+/// Reads width/height from a PNG IHDR header (bytes 16..24); (0, 0) if unreadable.
+fn png_dimensions(path: &Path) -> (u32, u32) {
+    use std::io::Read as _;
+    let mut buf = [0u8; 24];
+    let Ok(mut file) = fs::File::open(path) else {
+        return (0, 0);
+    };
+    if file.read_exact(&mut buf).is_err() || &buf[12..16] != b"IHDR" {
+        return (0, 0);
+    }
+    (
+        u32::from_be_bytes([buf[16], buf[17], buf[18], buf[19]]),
+        u32::from_be_bytes([buf[20], buf[21], buf[22], buf[23]]),
+    )
+}
+
+/// Lists screenshot PNGs, newest first. Screenshots live outside the clip
+/// library so they never crowd the Semua/Clip/Sesi/Favorit tabs.
+#[tauri::command]
+pub fn list_screenshots(state: State<'_, AppState>) -> Vec<ScreenshotInfo> {
+    let dir = screenshots_dir(&state);
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Vec::new();
+    };
+    let mut shots: Vec<ScreenshotInfo> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let path = entry.path();
+            if !path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+            {
+                return None;
+            }
+            let meta = entry.metadata().ok()?;
+            if !meta.is_file() {
+                return None;
+            }
+            let modified = meta.modified().ok()?;
+            let created_at: chrono::DateTime<chrono::Utc> = modified.into();
+            let (width, height) = png_dimensions(&path);
+            Some(ScreenshotInfo {
+                name: entry.file_name().to_string_lossy().to_string(),
+                path: path.to_string_lossy().to_string(),
+                created_at: created_at.to_rfc3339(),
+                file_size_bytes: meta.len(),
+                width,
+                height,
+            })
+        })
+        .collect();
+    shots.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    shots
+}
+
+/// Moves one screenshot to the app trash. The path must resolve inside the
+/// Screenshots folder; anything else is rejected.
+#[tauri::command]
+pub fn delete_screenshot(
+    state: State<'_, AppState>,
+    path: String,
+) -> Result<String, String> {
+    let dir = fs::canonicalize(screenshots_dir(&state))
+        .map_err(|e| format!("Screenshots folder not found: {e}"))?;
+    let target = fs::canonicalize(&path)
+        .map_err(|e| format!("Screenshot not found: {e}"))?;
+    if target.parent() != Some(dir.as_path())
+        || !target
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+    {
+        return Err("Path is not a screenshot in the Screenshots folder".to_string());
+    }
+    let retention = state.current_settings().storage.trash_retention_days;
+    let trash_root = core_types::ikoch_clip_trash_dir();
+    move_file_list_to_trash(&[target], &trash_root, retention)
+}
+
 /// Restores a clip previously moved to trash by `delete_clip` back to its original paths.
 #[tauri::command]
 pub fn restore_trash_entry(trash_id: String) -> Result<(), String> {
