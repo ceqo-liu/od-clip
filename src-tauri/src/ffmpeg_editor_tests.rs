@@ -16,7 +16,10 @@ mod tests {
             segments,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         }
     }
 
@@ -232,7 +235,10 @@ mod tests {
             ],
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
 
         let probed = probe_media_streams(&out)?;
@@ -335,7 +341,9 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         };
 
         let graph = build_advanced_filter_graph(&req, &probed)?;
@@ -348,6 +356,69 @@ mod tests {
         assert!(graph.filter_complex.contains("fade=t=in"));
         assert!(graph.filter_complex.contains("afade=t=out"));
         assert!(graph.filter_complex.contains("atempo=2.0"));
+        Ok(())
+    }
+
+
+    #[test]
+    fn builds_color_filter_transition_and_text_graph() -> Result<(), String> {
+        let probed = ProbedMediaInfo {
+            duration_sec: 12.0,
+            width: 1920,
+            height: 1080,
+            video_codec: "h264".to_string(),
+            audio_streams: vec![ProbedAudioStream {
+                stream_index: 1,
+                ordinal: 0,
+                track_kind: TrackKind::AudioMixed,
+                label: "Mixed Audio".to_string(),
+                codec_name: "aac".to_string(),
+                sample_rate: 48_000,
+                channels: 2,
+            }],
+        };
+        let req = AdvancedExportRequest {
+            clip_id: Uuid::new_v4(),
+            source_path: PathBuf::from("in.mp4"),
+            output_path: PathBuf::from("out.mp4"),
+            segments: vec![
+                SegmentRange { start_sec: 0.0, end_sec: 3.0 },
+                SegmentRange { start_sec: 5.0, end_sec: 8.0 },
+                SegmentRange { start_sec: 9.0, end_sec: 12.0 },
+            ],
+            playback_speed: 1.0,
+            aspect_ratio: AspectRatioPreset::Original,
+            text_overlays: vec![TextOverlaySpec {
+                text: "GG".to_string(),
+                x_norm: 0.5,
+                y_norm: 0.92,
+                font_size: 48,
+                color_hex: "#E11D48".to_string(),
+                start_sec: Some(1.0),
+                end_sec: None,
+            }],
+            fade_in_sec: 0.0,
+            fade_out_sec: 0.0,
+            track_mix: Vec::new(),
+            discord_preset: None,
+            export_gif: false,
+            subclip_from_session: false,
+            discord_webhook_url: None,
+            input_events: Vec::new(),
+            video_overlay_mode: None,
+            overlay_layout: Default::default(),
+            color_filter: ColorFilterPreset::Cinematic,
+            transition: SegmentTransition::SlideLeft,
+        };
+        let graph = build_advanced_filter_graph(&req, &probed)?;
+        // 9s of segments minus two 0.5s overlaps.
+        assert!((graph.output_duration_sec - 8.0).abs() < 1e-4);
+        assert!(graph.filter_complex.contains("xfade=transition=slideleft:duration=0.500:offset=2.500"));
+        assert!(graph.filter_complex.contains("xfade=transition=slideleft:duration=0.500:offset=5.000"));
+        assert_eq!(graph.filter_complex.matches("acrossfade=d=0.500").count(), 2);
+        assert!(graph.filter_complex.contains("eq=contrast=1.12"));
+        assert!(graph.filter_complex.contains("drawtext="));
+        assert!(graph.filter_complex.contains("gte(t\\,1.000)"));
         Ok(())
     }
 
@@ -465,7 +536,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         let trim_probed = probe_media_streams(&fast_trim_path)?;
         assert!(trim_probed.duration_sec > 0.5);
@@ -533,7 +607,9 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         let out_probed = probe_media_streams(&export_path)?;
         assert_eq!(out_probed.width, 1080);
@@ -561,7 +637,9 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         assert!(fs::metadata(&gif_path).map_or(0, |m| m.len()) > 1024);
 
@@ -649,7 +727,10 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
             })?;
 
             let probe_v = hidden_cmd(&ffprobe)
@@ -784,7 +865,10 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
             },
             &cache_dir,
         )?;
@@ -812,7 +896,10 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
                          },
             &cache_dir,
         )?;
@@ -928,7 +1015,10 @@ mod tests {
                 segments: Vec::new(),
                 input_events: Vec::new(),
                 video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
             },
             &cache_dir,
         )?;
@@ -1049,7 +1139,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
 
         let probed = probe_media_streams(&out)?;
@@ -1163,7 +1256,9 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         };
         let muted_graph = build_advanced_filter_graph(&req, &probed)?;
         assert!(!muted_graph.has_audio);
@@ -1247,7 +1342,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         let muted_probed = probe_media_streams(&muted_out)?;
         assert!(
@@ -1276,7 +1374,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         let boost_probed = probe_media_streams(&boost_out)?;
         assert_eq!(boost_probed.audio_streams.len(), 1);
@@ -1380,7 +1481,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
 
         let trim_5x = temp_dir.join("trim_5x.mp4");
@@ -1402,7 +1506,10 @@ mod tests {
             segments: Vec::new(),
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            text_overlays: Vec::new(),
+            color_filter: Default::default(),
+            transition: Default::default(),
                                    })?;
 
         let db_1x = measure_mean_volume_db(&ffmpeg, &trim_1x)?;
@@ -1438,7 +1545,9 @@ mod tests {
             discord_webhook_url: None,
             input_events: Vec::new(),
             video_overlay_mode: None,
-        overlay_layout: Default::default(),
+            overlay_layout: Default::default(),
+            color_filter: Default::default(),
+            transition: Default::default(),
         })?;
         let db_exp_5x = measure_mean_volume_db(&ffmpeg, &exp_5x)?;
         let delta_exp = db_exp_5x - db_1x;
