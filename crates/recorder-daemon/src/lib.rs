@@ -11,6 +11,7 @@ pub mod game_detector;
 pub mod gsr_linux;
 pub mod hotkeys;
 pub mod input_recorder;
+pub mod screenshot;
 pub mod sounds;
 pub mod storage;
 
