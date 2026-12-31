@@ -44,8 +44,9 @@ import {
   localizeGameName,
 } from "../utils/format";
 import { CustomSelect } from "./CustomSelect";
+import { ScreenshotGrid } from "./ScreenshotGrid";
 
-export type KindTab = "all" | RecordingKind | "favorites";
+export type KindTab = "all" | RecordingKind | "favorites" | "screenshots";
 export type SortOrder = "newest" | "oldest" | "longest" | "largest";
 export type GridColumnsChoice = "auto" | 2 | 3 | 4 | 5 | 6;
 
@@ -755,6 +756,7 @@ export function LibraryView({
                 ["clip", t.library.tabClips],
                 ["session", t.library.tabSessions],
                 ["favorites", t.library.tabFavorites],
+                ["screenshots", t.library.tabScreenshots],
               ] as [KindTab, string][]
             ).map(([tabId, label]) => (
               <button
@@ -837,7 +839,14 @@ export function LibraryView({
         }}
         className="library-scroll-clean flex-1 overflow-y-auto p-6"
       >
-        {filteredClips.length === 0 ? (
+        {kindTab === "screenshots" ? (
+          <ScreenshotGrid
+            searchQuery={searchQuery}
+            sortOrder={sortOrder}
+            gridColumns={gridColumns}
+            onNotify={onNotify}
+          />
+        ) : filteredClips.length === 0 ? (
           <div className="flex h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.02] p-8 text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.05]">
               <Film className="h-6 w-6 text-[var(--accent-hover)]" />
