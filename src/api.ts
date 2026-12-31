@@ -17,6 +17,7 @@ import type {
   PlatformInfo,
   PreparedEditorMedia,
   RecorderCommand,
+  ScreenshotInfo,
   ReplacedClipResult,
   SoundNotificationKind,
   TrimRequest,
@@ -144,6 +145,11 @@ export const api = {
 
   deleteClip: (videoPath: string) =>
     invoke<string>("delete_clip", { videoPath }),
+
+  listScreenshots: () => invoke<ScreenshotInfo[]>("list_screenshots"),
+
+  deleteScreenshot: (path: string) =>
+    invoke<string>("delete_screenshot", { path }),
 
   restoreTrashEntry: (trashId: string) =>
     invoke<void>("restore_trash_entry", { trashId }),
