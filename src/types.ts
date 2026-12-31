@@ -293,11 +293,21 @@ export interface StorageSettings {
   editor_cache: EditorCacheSettings;
 }
 
+export type VideoOverlayMode = "keyboard" | "mouse" | "keyboard_mouse";
+
+export interface InputEvent {
+  key: string;
+  pressed: boolean;
+  timestamp_sec: number;
+}
+
 export interface AppSettings {
   schema_version: number;
   launch_at_startup: boolean;
   check_updates_on_startup: boolean;
   discord_activity_enabled: boolean;
+  video_overlay_enabled: boolean;
+  video_overlay_mode: VideoOverlayMode;
   language: AppLanguage;
   theme: AppTheme;
   custom_theme: CustomThemeColors;
@@ -368,6 +378,7 @@ export interface ClipMetadata {
   video_bitrate_kbps: number;
   audio_tracks: AudioTrackMetadata[];
   markers: SessionMarker[];
+  input_events?: InputEvent[];
   favorite: boolean;
   is_edited: boolean;
   tags: string[];
@@ -431,6 +442,8 @@ export interface TrimRequest {
   track_mix?: TrackMixSpec[];
   /** Ordered timeline fragments; when set, save keeps every kept segment. */
   segments?: SegmentRange[];
+  input_events?: InputEvent[];
+  video_overlay_mode?: VideoOverlayMode | null;
 }
 
 export type DiscordPreset =
@@ -511,6 +524,8 @@ export interface AdvancedExportRequest {
   export_gif: boolean;
   subclip_from_session: boolean;
   discord_webhook_url: string | null;
+  input_events?: InputEvent[];
+  video_overlay_mode?: VideoOverlayMode | null;
 }
 
 export interface FrameScreenshotRequest {
