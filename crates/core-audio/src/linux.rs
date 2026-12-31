@@ -598,6 +598,11 @@ impl AudioPipelineHandle {
 
     pub fn poll_idle_app_slots(&self) {}
 
+    /// Dynamic per-app tracks are Windows-only for now.
+    pub fn assign_dynamic_app_slot(&self, _label: &str, _exe_name: &str) -> Option<u8> {
+        None
+    }
+
     #[must_use]
     pub fn telemetry(&self) -> AudioPipelineTelemetry {
         self.telemetry.lock().clone()
