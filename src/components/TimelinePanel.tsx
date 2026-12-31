@@ -48,6 +48,9 @@ interface TimelinePanelProps {
   onSelectSegment: (idx: number) => void;
   onChangeSegments: (next: SegmentRange[]) => void;
   onSplitAtPlayhead: () => void;
+  zoom?: number;
+  onZoomChange?: (zoom: number) => void;
+  hideToolbar?: boolean;
 }
 
 // Canvas waveforms avoid hundreds of DOM nodes being reconciled on every
@@ -417,9 +420,18 @@ export function TimelinePanel({
   onSelectSegment,
   onChangeSegments,
   onSplitAtPlayhead,
+  zoom: zoomProp,
+  onZoomChange,
+  hideToolbar = false,
 }: TimelinePanelProps) {
   const { lang, t } = useI18n();
-  const [zoom, setZoom] = useState(1);
+  const [zoomInternal, setZoomInternal] = useState(1);
+  const zoom = zoomProp ?? zoomInternal;
+  const setZoom = (next: number | ((z: number) => number)) => {
+    const value = typeof next === "function" ? next(zoom) : next;
+    if (onZoomChange) onZoomChange(value);
+    else setZoomInternal(value);
+  };
   const trackAreaRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragAction | null>(null);
 
@@ -564,6 +576,7 @@ export function TimelinePanel({
   return (
     <div className="shrink-0 rounded-2xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]">
       {/* Timeline toolbar */}
+      {!hideToolbar && (
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -665,6 +678,7 @@ export function TimelinePanel({
           </span>
         </div>
       </div>
+      )}
 
       {/* Clickable Bookmark Chips (F8 markers) */}
       {markers.length > 0 && (
