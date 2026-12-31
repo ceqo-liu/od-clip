@@ -317,14 +317,21 @@ pub(crate) fn format_drawtext_filter(spec: &TextOverlaySpec) -> String {
     let mut filter = format!(
         "drawtext=fontfile='{fontfile}':text='{escaped}':fontsize={font_size}:fontcolor={color}:borderw=2:bordercolor=black@0.85:x=(w-text_w)*{x_frac:.3}:y=(h-text_h)*{y_frac:.3}"
     );
-    if let (Some(s), Some(e)) = (spec.start_sec, spec.end_sec) {
-        if e > s {
+    match (spec.start_sec, spec.end_sec) {
+        (Some(s), Some(e)) if e > s => {
             filter.push_str(&format!(
                 ":enable='between(t\\,{:.3}\\,{:.3})'",
                 s.max(0.0),
                 e
             ));
         }
+        (Some(s), None) if s > 0.0 => {
+            filter.push_str(&format!(":enable='gte(t\\,{:.3})'", s));
+        }
+        (None, Some(e)) if e > 0.0 => {
+            filter.push_str(&format!(":enable='lte(t\\,{:.3})'", e));
+        }
+        _ => {}
     }
     filter
 }
