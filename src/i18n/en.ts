@@ -352,6 +352,8 @@ export const en = {
     resizeStartHint: "Drag to adjust segment start",
     resizeEndHint: "Drag to adjust segment end",
     deleteSegmentHint: "Delete this segment (Del)",
+    zoomInHint: "Zoom timeline in",
+    zoomOutHint: "Zoom timeline out",
     noAudioNotice: "No audio tracks found or waveforms still loading",
     segmentOutOfClip: (sec: string) => `Out of range (${sec}s)`,
     collapseTrackHint: "Collapse track",
