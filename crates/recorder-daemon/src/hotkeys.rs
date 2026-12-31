@@ -25,6 +25,7 @@ pub enum HotkeyAction {
     SaveClip,
     ToggleSession,
     AddBookmark,
+    TakeScreenshot,
     ToggleMicMute,
     TogglePrivacyMode,
 }
@@ -272,6 +273,8 @@ fn spawn_linux_portal_shortcuts(
                         .preferred_trigger(Some(cfg.toggle_session.as_str())),
                     NewShortcut::new("add_bookmark", "Add Bookmark Marker")
                         .preferred_trigger(Some(cfg.add_bookmark.as_str())),
+                    NewShortcut::new("screenshot", "Take Screenshot")
+                        .preferred_trigger(Some(cfg.screenshot.as_str())),
                     NewShortcut::new("toggle_mic_mute", "Mute / Unmute Microphone")
                         .preferred_trigger(Some(cfg.toggle_mic_mute.as_str())),
                     NewShortcut::new("toggle_privacy", "Toggle Privacy Mode")
@@ -300,6 +303,7 @@ fn spawn_linux_portal_shortcuts(
                                 "save_clip" => Some(HotkeyAction::SaveClip),
                                 "toggle_session" => Some(HotkeyAction::ToggleSession),
                                 "add_bookmark" => Some(HotkeyAction::AddBookmark),
+                                "screenshot" => Some(HotkeyAction::TakeScreenshot),
                                 "toggle_mic_mute" => Some(HotkeyAction::ToggleMicMute),
                                 "toggle_privacy" => Some(HotkeyAction::TogglePrivacyMode),
                                 _ => None,
@@ -392,6 +396,7 @@ fn spawn_linux_evdev_fallback(
         (&initial.save_clip, HotkeyAction::SaveClip),
         (&initial.toggle_session, HotkeyAction::ToggleSession),
         (&initial.add_bookmark, HotkeyAction::AddBookmark),
+        (&initial.screenshot, HotkeyAction::TakeScreenshot),
         (&initial.toggle_mic_mute, HotkeyAction::ToggleMicMute),
         (&initial.toggle_privacy_mode, HotkeyAction::TogglePrivacyMode),
     ]
@@ -506,6 +511,7 @@ fn apply_bindings(
         (&cfg.save_clip, HotkeyAction::SaveClip),
         (&cfg.toggle_session, HotkeyAction::ToggleSession),
         (&cfg.add_bookmark, HotkeyAction::AddBookmark),
+        (&cfg.screenshot, HotkeyAction::TakeScreenshot),
         (&cfg.toggle_mic_mute, HotkeyAction::ToggleMicMute),
         (&cfg.toggle_privacy_mode, HotkeyAction::TogglePrivacyMode),
     ];
