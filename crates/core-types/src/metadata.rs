@@ -239,6 +239,31 @@ pub enum TrimAudioExportMode {
     MicTrackOnly,
 }
 
+
+/// Editor placement of the keyboard/mouse overlay. `x_percent`/`y_percent`
+/// anchor the same fraction of the overlay box at that fraction of the frame
+/// (2/98 = bottom-left with a small margin, 50/98 = bottom-center).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct OverlayLayout {
+    #[serde(default = "default_overlay_scale")]
+    pub scale: f64,
+    #[serde(default = "default_overlay_x")]
+    pub x_percent: f64,
+    #[serde(default = "default_overlay_y")]
+    pub y_percent: f64,
+    #[serde(default = "default_overlay_opacity")]
+    pub opacity: f64,
+}
+fn default_overlay_scale() -> f64 { 1.0 }
+fn default_overlay_x() -> f64 { 2.0 }
+fn default_overlay_y() -> f64 { 98.0 }
+fn default_overlay_opacity() -> f64 { 1.0 }
+impl Default for OverlayLayout {
+    fn default() -> Self {
+        Self { scale: 1.0, x_percent: 2.0, y_percent: 98.0, opacity: 1.0 }
+    }
+}
+
 /// Request payload for fast trim (`stream copy` or audio mixdown) via FFmpeg sidecar.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TrimRequest {
@@ -261,6 +286,8 @@ pub struct TrimRequest {
     pub input_events: Vec<InputEvent>,
     #[serde(default)]
     pub video_overlay_mode: Option<VideoOverlayMode>,
+    #[serde(default)]
+    pub overlay_layout: OverlayLayout,
 }
 
 /// Target size presets for the "Compress for Discord" FFmpeg workflow.
@@ -511,6 +538,8 @@ pub struct AdvancedExportRequest {
     pub input_events: Vec<InputEvent>,
     #[serde(default)]
     pub video_overlay_mode: Option<VideoOverlayMode>,
+    #[serde(default)]
+    pub overlay_layout: OverlayLayout,
 }
 
 /// Request to extract a full-resolution `PNG` still frame from a clip via FFmpeg sidecar.
