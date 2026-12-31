@@ -838,6 +838,7 @@ pub struct HotkeySettings {
     pub save_clip: String,
     pub toggle_session: String,
     pub add_bookmark: String,
+    pub screenshot: String,
     pub toggle_mic_mute: String,
     pub toggle_privacy_mode: String,
 }
@@ -848,6 +849,7 @@ impl Default for HotkeySettings {
             save_clip: "F9".to_string(),
             toggle_session: "F10".to_string(),
             add_bookmark: "F8".to_string(),
+            screenshot: "F7".to_string(),
             toggle_mic_mute: "Ctrl+Shift+M".to_string(),
             toggle_privacy_mode: "Ctrl+Shift+P".to_string(),
         }
