@@ -446,6 +446,9 @@ export const id: Translations = {
     collapsedTracksDesc:
       "Track yang dipilih terbuka sebagai strip sempit. Anda juga dapat menciutkan atau melebarkan track dengan mengeklik namanya di timeline.",
     appAudioTitle: "Suara dari Aplikasi Individual",
+    autoAppAudioLabel: "Track otomatis per aplikasi",
+    autoAppAudioHint:
+      "Aplikasi yang benar-benar mengeluarkan suara saat merekam (Discord, browser, WhatsApp, Spotify, dan sejenisnya) otomatis mendapat track sendiri di mixer editor, maksimal 4 aplikasi. Aplikasi yang Anda atur manual tetap didahulukan.",
     appAudioAddChannel: "+ Tambah aplikasi",
     appAudioPickRunning: "+ Pilih dari yang berjalan",
     appAudioEmpty:
