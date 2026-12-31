@@ -34,9 +34,11 @@ import type {
   PreparedEditorMedia,
   ReplacedClipResult,
   SegmentRange,
+  OverlayLayout,
   TrackKind,
   TrackMixSpec,
   TrackWaveform,
+  VideoOverlayMode,
 } from "../types";
 import { useI18n } from "../i18n";
 import {
@@ -52,6 +54,7 @@ import { trackTheme } from "../utils/trackTheme";
 import { sliderFillStyle } from "./AccentSlider";
 import { TimelinePanel } from "./TimelinePanel";
 import { InputOverlay } from "./InputOverlay";
+import { EffectsPanel, OverlayPanel } from "./EditorOverlayPanel";
 
 // Mixer sliders use half the track for 0–100% and the other half for 100–500% boost,
 // so normal levels are easy to set precisely.
@@ -209,6 +212,21 @@ export function EditorView({
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [fadeInSec, setFadeInSec] = useState(0);
   const [fadeOutSec, setFadeOutSec] = useState(0);
+  const [rightTab, setRightTab] = useState<
+    "trim" | "mixer" | "overlay" | "effects"
+  >("trim");
+  const [overlayEnabled, setOverlayEnabled] = useState(
+    settings.video_overlay_enabled
+  );
+  const [overlayMode, setOverlayMode] = useState<VideoOverlayMode>(
+    settings.video_overlay_mode
+  );
+  const [overlayLayout, setOverlayLayout] = useState<OverlayLayout>({
+    scale: 1,
+    x_percent: 2,
+    y_percent: 98,
+    opacity: 1,
+  });
 
   const [isReplacing, setIsReplacing] = useState(false);
   const [mediaReloadNonce, setMediaReloadNonce] = useState(0);
@@ -1288,12 +1306,9 @@ export function EditorView({
             ? Math.min(5, Math.max(0, micTrack.volume * masterVolume))
             : 0,
         track_mix: toTrackMixSpec(),
-        input_events: settings.video_overlay_enabled
-          ? (clip.input_events ?? [])
-          : [],
-        video_overlay_mode: settings.video_overlay_enabled
-          ? settings.video_overlay_mode
-          : null,
+        input_events: overlayEnabled ? (clip.input_events ?? []) : [],
+        video_overlay_mode: overlayEnabled ? overlayMode : null,
+        overlay_layout: overlayLayout,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1390,12 +1405,9 @@ export function EditorView({
         export_gif: isGif,
         subclip_from_session: isSubclip,
         discord_webhook_url: null,
-        input_events: settings.video_overlay_enabled
-          ? (clip.input_events ?? [])
-          : [],
-        video_overlay_mode: settings.video_overlay_enabled
-          ? settings.video_overlay_mode
-          : null,
+        input_events: overlayEnabled ? (clip.input_events ?? []) : [],
+        video_overlay_mode: overlayEnabled ? overlayMode : null,
+        overlay_layout: overlayLayout,
       };
       let outPath: string;
       let replacedClip: ClipMetadata | undefined;
@@ -1682,14 +1694,14 @@ export function EditorView({
                   className="h-full w-full cursor-pointer object-contain"
                 />
               )}
-              {settings.video_overlay_enabled &&
-                (clip.input_events?.length ?? 0) > 0 && (
-                  <InputOverlay
-                    events={clip.input_events ?? []}
-                    mode={settings.video_overlay_mode}
-                    currentTime={currentTime}
-                  />
-                )}
+              {overlayEnabled && (clip.input_events?.length ?? 0) > 0 && (
+                <InputOverlay
+                  events={clip.input_events ?? []}
+                  mode={overlayMode}
+                  currentTime={currentTime}
+                  layout={overlayLayout}
+                />
+              )}
             </div>
 
             {/* Unified YouTube/Medal Bottom Control Bar */}
@@ -1867,6 +1879,32 @@ export function EditorView({
             </div>
           )}
 
+          {/* Category tabs: Trim / Mixer / Overlay / Effects */}
+          <div className="flex shrink-0 gap-1 rounded-xl bg-white/[0.03] p-1 ring-1 ring-white/[0.06]">
+            {(
+              [
+                ["trim", t.editor.tabTrim],
+                ["mixer", t.editor.tabMixer],
+                ["overlay", t.editor.tabOverlay],
+                ["effects", t.editor.tabEffects],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setRightTab(key)}
+                className={`flex-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                  rightTab === key
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {rightTab === "trim" && (
           <div className="shrink-0 space-y-3">
             {/* Trim */}
             <div className="space-y-2.5 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
@@ -1952,7 +1990,35 @@ export function EditorView({
             </div>
           </div>
 
+          )}
+
+          {rightTab === "overlay" && (
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <OverlayPanel
+                enabled={overlayEnabled}
+                onEnabledChange={setOverlayEnabled}
+                mode={overlayMode}
+                onModeChange={setOverlayMode}
+                layout={overlayLayout}
+                onLayoutChange={setOverlayLayout}
+                hasEvents={(clip.input_events?.length ?? 0) > 0}
+              />
+            </div>
+          )}
+
+          {rightTab === "effects" && (
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <EffectsPanel
+                fadeInSec={fadeInSec}
+                fadeOutSec={fadeOutSec}
+                onFadeInChange={setFadeInSec}
+                onFadeOutChange={setFadeOutSec}
+              />
+            </div>
+          )}
+
           {/* Mixer: scrollable track list */}
+          {rightTab === "mixer" && (
           <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06]">
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2">
@@ -2116,6 +2182,7 @@ export function EditorView({
               )}
             </div>
           </div>
+          )}
         </aside>
       </div>
 
