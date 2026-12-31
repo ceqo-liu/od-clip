@@ -268,7 +268,7 @@ export function EditorView({
     "trim" | "advanced" | "trimLimit" | null
   >(null);
   const [trimLimitInput, setTrimLimitInput] = useState(() =>
-    settings.editor_trim_limit_mb ? String(settings.editor_trim_limit_mb) : ""
+    settings.editor_trim_limit_mb ? String(settings.editor_trim_limit_mb) : "0"
   );
   const trimLimitTouchedRef = useRef(false);
   const [trimExportEstimate, setTrimExportEstimate] =
