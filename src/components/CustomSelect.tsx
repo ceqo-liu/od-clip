@@ -120,8 +120,8 @@ export function CustomSelect({
 
   const baseTrigger =
     variant === "embedded"
-      ? "flex w-full items-center justify-between gap-2 bg-transparent px-2.5 py-1 text-left text-xs font-medium text-slate-200 outline-none transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-      : "flex w-full items-center justify-between gap-2 rounded-xl bg-black/35 px-3 py-2 text-left text-xs font-medium text-slate-100 ring-1 ring-white/[0.08] outline-none transition hover:bg-white/[0.06] hover:ring-white/[0.15] focus:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50";
+      ? "flex w-full items-center justify-between gap-2 bg-transparent px-3 py-1 text-left text-xs font-medium text-zinc-200 outline-none transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+      : "flex w-full items-center justify-between gap-2 rounded-lg bg-black/35 px-3 py-2 text-left text-xs font-medium text-zinc-100 ring-1 ring-white/[0.08] outline-none transition hover:bg-white/[0.06] hover:ring-white/[0.12] focus:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className={`relative ${className}`}>
@@ -141,9 +141,8 @@ export function CustomSelect({
         <span className="min-w-0 flex-1 truncate">
           {selected?.label ?? placeholder}
         </span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 ${
-            open ? "rotate-180 text-[var(--accent-hover)]" : ""
+        <ChevronDown strokeWidth={1.5} className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150 ${
+            open ? "rotate-180 text-zinc-200" : ""
           }`}
         />
       </button>
@@ -159,13 +158,13 @@ export function CustomSelect({
               top: coords.top,
               width: coords.width,
               transform: coords.openUpward ? "translateY(-100%)" : undefined,
-              backgroundColor: "var(--bg-panel, #0d111a)",
+              backgroundColor: "var(--bg-panel, #1a1a1a)",
               zIndex: 9999,
             }}
-            className="max-h-64 overflow-y-auto rounded-xl border border-white/[0.1] bg-[#0d111a] p-1.5 ring-1 ring-white/15 shadow-2xl"
+            className="max-h-64 overflow-y-auto rounded-lg border border-white/[0.08] bg-[#1a1a1a] p-1 ring-1 ring-white/10 shadow-lg"
           >
             {options.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-slate-500">
+              <div className="px-3 py-2 text-xs text-zinc-500">
                 {placeholder}
               </div>
             ) : (
@@ -181,22 +180,22 @@ export function CustomSelect({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
                       isSelected
-                        ? "bg-[rgb(var(--accent-rgb)/0.22)] font-semibold text-white ring-1 ring-[rgb(var(--accent-rgb)/0.4)]"
-                        : "text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                        ? "bg-[rgb(var(--accent-rgb)/0.16)] font-medium text-white ring-1 ring-[rgb(var(--accent-rgb)/0.32)]"
+                        : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate">{opt.label}</div>
                       {opt.description && (
-                        <div className="truncate text-[10px] text-slate-400">
+                        <div className="truncate text-[11px] text-zinc-400">
                           {opt.description}
                         </div>
                       )}
                     </div>
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-hover)]" />
+                      <Check strokeWidth={1.5} className="h-4 w-4 shrink-0 text-[var(--accent-hover)]" />
                     )}
                   </button>
                 );
