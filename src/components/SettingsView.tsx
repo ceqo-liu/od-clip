@@ -697,8 +697,8 @@ export function SettingsView({
   ) => {
     const isRecording = capturingKeyField === fieldId;
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.025] px-3.5 py-2.5 ring-1 ring-white/[0.06]">
-        <span className="text-xs font-medium text-slate-200">{label}</span>
+      <div className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.025] px-4 py-3 ring-1 ring-white/[0.06]">
+        <span className="text-xs font-medium text-zinc-200">{label}</span>
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -723,7 +723,7 @@ export function SettingsView({
             onBlur={() => {
               if (isRecording) setCapturingKeyField(null);
             }}
-            className={`w-40 rounded-xl px-2.5 py-1.5 text-center font-mono text-xs ring-1 outline-none ${
+            className={`w-40 rounded-lg px-3 py-2 text-center font-mono tabular-nums text-xs ring-1 outline-none ${
               isRecording
                 ? "bg-[rgb(var(--accent-rgb)/0.2)] text-white ring-[var(--accent)]"
                 : "bg-black/35 text-white ring-white/[0.08]"
@@ -732,7 +732,7 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setCapturingKeyField(isRecording ? null : fieldId)}
-            className="rounded-xl bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.12] hover:text-white"
+            className="rounded-lg bg-white/[0.06] px-3 py-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/[0.12] hover:text-white"
           >
             {isRecording ? t.settings.cancelBtn : t.settings.assignBtn}
           </button>
@@ -900,10 +900,10 @@ export function SettingsView({
       {/* Header with Quick Language Toggle & Quiet Auto-Save Indicator */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] bg-[var(--bg-panel)] px-6 py-4">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-white">
+          <h1 className="text-lg font-semibold text-white">
             {t.settings.title}
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-400">
             {platformInfo
               ? t.settings.subtitleWithPath(platformInfo.settings_path)
               : t.settings.subtitle}
@@ -912,16 +912,16 @@ export function SettingsView({
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Compact RU / EN pill */}
-          <div className="inline-flex items-center rounded-xl bg-white/[0.04] p-0.5 ring-1 ring-white/[0.07]">
+          <div className="inline-flex items-center rounded-lg bg-white/[0.04] p-0.5 ring-1 ring-white/[0.07]">
             {(["id", "en"] as AppLanguage[]).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => handleSelectLanguage(code)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase transition ${
+                className={`rounded-lg px-3 py-1 text-[11px] font-semibold transition ${
                   lang === code
-                    ? "bg-[var(--accent)] text-white shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-zinc-400 hover:text-white"
                 }`}
               >
                 {code.toUpperCase()}
@@ -930,13 +930,13 @@ export function SettingsView({
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ring-1 transition ${
+            className={`inline-flex items-center gap-2 rounded-lg px-3 py-1 text-[11px] font-medium tabular-nums ring-1 transition-colors ${
               saving
-                ? "bg-white/[0.06] text-slate-300 ring-white/[0.1]"
-                : "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30"
+                ? "bg-white/[0.06] text-zinc-300 ring-white/[0.1]"
+                : "bg-emerald-500/10 text-emerald-300/90 ring-emerald-500/20"
             }`}
           >
-            <CheckCircle2 className="h-3.5 w-3.5" />
+            <CheckCircle2 strokeWidth={1.5} className="h-4 w-4" />
             {saving
               ? t.settings.saving
               : justSaved
@@ -947,7 +947,7 @@ export function SettingsView({
       </div>
 
       {/* Category tabs in exact required order */}
-      <div className="flex flex-wrap gap-1.5 border-b border-white/[0.06] bg-[var(--bg-panel)] px-6 py-2.5">
+      <div className="flex flex-wrap gap-2 border-b border-white/[0.06] bg-[var(--bg-panel)] px-6 py-3">
         {(
           [
             ["capture", t.settings.tabCapture, Monitor],
@@ -962,13 +962,13 @@ export function SettingsView({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition duration-150 active:scale-[0.98] ${
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition duration-150 active:scale-[0.98] ${
               tab === id
                 ? "bg-[rgb(var(--accent-rgb)/0.18)] text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.4)]"
-                : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
             }`}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon strokeWidth={1.5} className="h-4 w-4" />
             {label}
           </button>
         ))}
@@ -1011,14 +1011,14 @@ export function SettingsView({
               <section className={sectionCls}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--accent-rgb)/0.14)] text-[var(--accent-hover)]">
-                      <Monitor className="h-4 w-4" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.06]">
+                      <Monitor strokeWidth={1.5} className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-sm font-bold text-white">
+                      <h2 className="text-sm font-semibold text-white">
                         {t.settings.videoSourceTitle}
                       </h2>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-zinc-400">
                         {t.settings.videoSourceDesc}
                       </p>
                     </div>
@@ -1028,14 +1028,14 @@ export function SettingsView({
                     onClick={() => void onRefreshSources()}
                     className={actionChipBtn}
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw strokeWidth={1.5} className="h-4 w-4" />
                     {t.settings.refreshSources}
                   </button>
                 </div>
 
                 {/* Capture Source */}
                 <div>
-                  <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                  <div className={`${labelTitleCls} flex items-center gap-2`}>
                     <span>{t.settings.defaultCaptureSource}</span>
                     <InfoTooltip text={t.settings.tips.captureSource} />
                   </div>
@@ -1054,7 +1054,7 @@ export function SettingsView({
                     ariaLabel={t.settings.defaultCaptureSource}
                   />
                   {isLinux && (
-                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
                       {t.settings.gsrKmsHintLinux}
                     </p>
                   )}
@@ -1063,7 +1063,7 @@ export function SettingsView({
                 {/* Resolution & FPS Segmented Pills */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.resolution}</span>
                       <InfoTooltip text={t.settings.tips.resolution} />
                     </div>
@@ -1093,7 +1093,7 @@ export function SettingsView({
                   </div>
 
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.fps}</span>
                       <InfoTooltip text={t.settings.tips.fps} />
                     </div>
@@ -1116,7 +1116,7 @@ export function SettingsView({
                 {/* Video Codec & Clip Quality Presets */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.videoCodec}</span>
                       <InfoTooltip text={t.settings.tips.videoCodec} />
                     </div>
@@ -1145,14 +1145,14 @@ export function SettingsView({
                       }
                     />
                     {draft.video.codec === "av1" && !av1Supported && (
-                      <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-snug text-amber-300">
+                      <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-300">
                         {t.settings.codecAv1UnavailableWarning}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.qualityPresetLabel}</span>
                       <InfoTooltip text={t.settings.tips.bitrate} />
                     </div>
@@ -1215,7 +1215,7 @@ export function SettingsView({
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {!isLinux && (
                       <div>
-                        <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                        <div className={`${labelTitleCls} flex items-center gap-2`}>
                           <span>{t.settings.gpuEncoder}</span>
                           <InfoTooltip text={t.settings.tips.gpuEncoder} />
                         </div>
@@ -1237,7 +1237,7 @@ export function SettingsView({
                     )}
 
                     <div>
-                      <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                      <div className={`${labelTitleCls} flex items-center gap-2`}>
                         <span>{t.settings.rateControl}</span>
                         <InfoTooltip text={t.settings.tips.rateControl} />
                       </div>
@@ -1289,17 +1289,17 @@ export function SettingsView({
 
               <section className={sectionCls}>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--accent-rgb)/0.14)] text-[var(--accent-hover)]">
-                    <RefreshCw className="h-4 w-4" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.06]">
+                    <RefreshCw strokeWidth={1.5} className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-1.5">
-                      <h2 className="text-sm font-bold text-white">
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-semibold text-white">
                         {t.settings.replayBufferTitle}
                       </h2>
                       <InfoTooltip text={t.settings.tips.replayDuration} />
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       {t.settings.replayBufferDesc}
                     </p>
                   </div>
@@ -1399,14 +1399,14 @@ export function SettingsView({
 
               <section className={sectionCls}>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--accent-rgb)/0.14)] text-[var(--accent-hover)]">
-                    <Gamepad2 className="h-4 w-4" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.06]">
+                    <Gamepad2 strokeWidth={1.5} className="h-4 w-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-white">
+                    <h2 className="text-sm font-semibold text-white">
                       {t.settings.gameDetectionTitle}
                     </h2>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       {t.settings.gameDetectionDesc}
                     </p>
                   </div>
@@ -1571,15 +1571,15 @@ export function SettingsView({
               {/* 8 Theme Presets + Custom Theme Gallery & Builder */}
               <section className={sectionCls}>
                 <div>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.themeTitle}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-zinc-400">
                     {t.settings.themeSubtitle}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {THEME_PRESETS.map((preset) => {
                     const selected = draft.theme === preset.id;
                     return (
@@ -1591,18 +1591,18 @@ export function SettingsView({
                           onPreviewCustomTheme(null);
                           onPreviewTheme(preset.id);
                         }}
-                        className={`group flex flex-col gap-2.5 rounded-2xl p-3 text-left transition ${
+                        className={`group flex flex-col gap-3 rounded-lg p-3 text-left transition ${
                           selected
                             ? "bg-[rgb(var(--accent-rgb)/0.14)] ring-2 ring-[var(--accent)]"
                             : "bg-white/[0.025] ring-1 ring-white/[0.07] hover:bg-white/[0.05]"
                         }`}
                       >
                         <div
-                          className="relative flex h-16 w-full overflow-hidden rounded-xl ring-1 ring-white/10"
+                          className="relative flex h-16 w-full overflow-hidden rounded-lg ring-1 ring-white/10"
                           style={{ backgroundColor: preset.bgApp }}
                         >
                           <div
-                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-1.5"
+                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-2"
                             style={{ backgroundColor: preset.bgPanel }}
                           >
                             <div
@@ -1612,7 +1612,7 @@ export function SettingsView({
                             <div className="h-1.5 w-4/5 rounded bg-white/15" />
                             <div className="h-1.5 w-3/5 rounded bg-white/10" />
                           </div>
-                          <div className="flex flex-1 flex-col gap-1.5 p-2">
+                          <div className="flex flex-1 flex-col gap-2 p-2">
                             <div className="flex items-center justify-between">
                               <div className="h-1.5 w-14 rounded bg-white/25" />
                               <div
@@ -1620,38 +1620,38 @@ export function SettingsView({
                                 style={{ backgroundColor: preset.accent }}
                               />
                             </div>
-                            <div className="grid flex-1 grid-cols-2 gap-1.5">
+                            <div className="grid flex-1 grid-cols-2 gap-2">
                               <div
-                                className="rounded-md ring-1 ring-white/10"
+                                className="rounded-lg ring-1 ring-white/10"
                                 style={{ backgroundColor: preset.bgCard }}
                               />
                               <div
-                                className="rounded-md ring-1 ring-white/10"
+                                className="rounded-lg ring-1 ring-white/10"
                                 style={{ backgroundColor: preset.bgCard }}
                               />
                             </div>
                           </div>
                           {selected && (
                             <span
-                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white shadow"
+                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
                               style={{ backgroundColor: preset.accent }}
                             >
-                              <Check className="h-3 w-3" />
+                              <Check strokeWidth={1.5} className="h-4 w-4" />
                             </span>
                           )}
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="truncate text-xs font-bold text-white">
+                            <div className="truncate text-xs font-semibold text-white">
                               {preset.name}
                             </div>
-                            <div className="truncate text-[11px] text-slate-400">
+                            <div className="truncate text-[11px] text-zinc-400">
                               {preset.descEn}
                             </div>
                           </div>
                           <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/20"
+                            className="h-4 w-4 shrink-0 rounded-full ring-2 ring-white/20"
                             style={{ backgroundColor: preset.accent }}
                           />
                         </div>
@@ -1677,18 +1677,18 @@ export function SettingsView({
                           onPreviewTheme("custom");
                           onPreviewCustomTheme(nextCustom);
                         }}
-                        className={`group flex flex-col gap-2.5 rounded-2xl p-3 text-left transition ${
+                        className={`group flex flex-col gap-3 rounded-lg p-3 text-left transition ${
                           selected
                             ? "bg-[rgb(var(--accent-rgb)/0.14)] ring-2 ring-[var(--accent)]"
                             : "bg-white/[0.025] ring-1 ring-white/[0.07] hover:bg-white/[0.05]"
                         }`}
                       >
                         <div
-                          className="relative flex h-16 w-full overflow-hidden rounded-xl ring-1 ring-white/10"
+                          className="relative flex h-16 w-full overflow-hidden rounded-lg ring-1 ring-white/10"
                           style={{ backgroundColor: customPreviewColors.bg_app }}
                         >
                           <div
-                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-1.5"
+                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-2"
                             style={{
                               backgroundColor: customPreviewColors.bg_panel,
                             }}
@@ -1702,7 +1702,7 @@ export function SettingsView({
                             <div className="h-1.5 w-4/5 rounded bg-white/15" />
                             <div className="h-1.5 w-3/5 rounded bg-white/10" />
                           </div>
-                          <div className="flex flex-1 flex-col gap-1.5 p-2">
+                          <div className="flex flex-1 flex-col gap-2 p-2">
                             <div className="flex items-center justify-between">
                               <div
                                 className="h-1.5 w-14 rounded opacity-70"
@@ -1718,15 +1718,15 @@ export function SettingsView({
                                 }}
                               />
                             </div>
-                            <div className="grid flex-1 grid-cols-2 gap-1.5">
+                            <div className="grid flex-1 grid-cols-2 gap-2">
                               <div
-                                className="rounded-md ring-1 ring-white/10"
+                                className="rounded-lg ring-1 ring-white/10"
                                 style={{
                                   backgroundColor: customPreviewColors.bg_panel,
                                 }}
                               />
                               <div
-                                className="rounded-md ring-1 ring-white/10"
+                                className="rounded-lg ring-1 ring-white/10"
                                 style={{
                                   backgroundColor: customPreviewColors.bg_panel,
                                 }}
@@ -1735,27 +1735,27 @@ export function SettingsView({
                           </div>
                           {selected && (
                             <span
-                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white shadow"
+                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
                               style={{
                                 backgroundColor: customPreviewColors.accent,
                               }}
                             >
-                              <Check className="h-3 w-3" />
+                              <Check strokeWidth={1.5} className="h-4 w-4" />
                             </span>
                           )}
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="truncate text-xs font-bold text-white">
+                            <div className="truncate text-xs font-semibold text-white">
                               {t.settings.customThemeTitle}
                             </div>
-                            <div className="truncate text-[11px] text-slate-400">
+                            <div className="truncate text-[11px] text-zinc-400">
                               {t.settings.customThemeDesc}
                             </div>
                           </div>
                           <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white/20"
+                            className="h-4 w-4 shrink-0 rounded-full ring-2 ring-white/20"
                             style={{
                               backgroundColor: customPreviewColors.accent,
                             }}
@@ -1767,13 +1767,13 @@ export function SettingsView({
                 </div>
 
                 {/* Live Custom Theme Builder */}
-                <div className="rounded-2xl bg-black/25 p-4 ring-1 ring-white/[0.06]">
+                <div className="rounded-lg bg-black/25 p-4 ring-1 ring-white/[0.06]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-xs font-bold text-white">
+                      <h3 className="text-xs font-semibold text-white">
                         {t.settings.customThemeTitle}
                       </h3>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-zinc-400">
                         {t.settings.customThemeDesc}
                       </p>
                     </div>
@@ -1782,12 +1782,12 @@ export function SettingsView({
                       onClick={handleResetCustomTheme}
                       className={actionChipBtn}
                     >
-                      <RotateCcw className="h-3 w-3" />
+                      <RotateCcw strokeWidth={1.5} className="h-4 w-4" />
                       {t.settings.customThemeReset}
                     </button>
                   </div>
 
-                  <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {customColorFields.map(({ key, label }) => {
                       const pickerVal = customPreviewColors[key];
                       const textVal = hexInputs[key];
@@ -1795,9 +1795,9 @@ export function SettingsView({
                       return (
                         <div
                           key={key}
-                          className="rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.07]"
+                          className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/[0.07]"
                         >
-                          <div className="mb-2 text-[11px] font-medium text-slate-300">
+                          <div className="mb-2 text-[11px] font-medium text-zinc-300">
                             {label}
                           </div>
                           <div className="flex items-center gap-2">
@@ -1822,7 +1822,7 @@ export function SettingsView({
                                   normalizeCustomColors(draft.custom_theme)
                                 )
                               }
-                              className={`min-w-0 flex-1 rounded-lg bg-black/40 px-2.5 py-1.5 font-mono text-xs text-white ring-1 outline-none ${
+                              className={`min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 font-mono tabular-nums text-xs text-white ring-1 outline-none ${
                                 valid
                                   ? "ring-white/[0.1] focus:ring-[var(--accent)]"
                                   : "ring-rose-500/70"
@@ -1838,7 +1838,7 @@ export function SettingsView({
               </section>
 
               <section className={sectionCls}>
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-semibold text-white">
                   {t.settings.uiCustomTitle}
                 </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1846,7 +1846,7 @@ export function SettingsView({
                     <div className={labelTitleCls}>
                       {t.settings.cornerRadiusLabel}
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-white/[0.04] p-1">
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-white/[0.04] p-1">
                       {(
                         [
                           ["sharp", t.settings.radiusSharp],
@@ -1858,10 +1858,10 @@ export function SettingsView({
                           key={val}
                           type="button"
                           onClick={() => updateUiSetting({ corner_radius: val })}
-                          className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-lg py-2 text-xs font-semibold transition ${
                             currentUi.corner_radius === val
-                              ? "bg-[var(--accent)] text-white shadow-sm"
-                              : "text-slate-400 hover:text-white"
+                              ? "bg-[var(--accent)] text-white"
+                              : "text-zinc-400 hover:text-white"
                           }`}
                         >
                           {lbl}
@@ -1874,7 +1874,7 @@ export function SettingsView({
                     <div className={labelTitleCls}>
                       {t.settings.densityLabel}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white/[0.04] p-1">
+                    <div className="grid grid-cols-2 gap-2 rounded-lg bg-white/[0.04] p-1">
                       {(
                         [
                           ["compact", t.settings.densityCompact],
@@ -1885,10 +1885,10 @@ export function SettingsView({
                           key={val}
                           type="button"
                           onClick={() => updateUiSetting({ density: val })}
-                          className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-lg py-2 text-xs font-semibold transition ${
                             currentUi.density === val
-                              ? "bg-[var(--accent)] text-white shadow-sm"
-                              : "text-slate-400 hover:text-white"
+                              ? "bg-[var(--accent)] text-white"
+                              : "text-zinc-400 hover:text-white"
                           }`}
                         >
                           {lbl}
@@ -1901,7 +1901,7 @@ export function SettingsView({
                     <div className={labelTitleCls}>
                       {t.settings.sidebarModeLabel}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white/[0.04] p-1">
+                    <div className="grid grid-cols-2 gap-2 rounded-lg bg-white/[0.04] p-1">
                       {(
                         [
                           ["expanded", t.settings.sidebarModeExpanded],
@@ -1912,17 +1912,17 @@ export function SettingsView({
                           key={val}
                           type="button"
                           onClick={() => updateUiSetting({ sidebar_mode: val })}
-                          className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-lg py-2 text-xs font-semibold transition ${
                             currentUi.sidebar_mode === val
-                              ? "bg-[var(--accent)] text-white shadow-sm"
-                              : "text-slate-400 hover:text-white"
+                              ? "bg-[var(--accent)] text-white"
+                              : "text-zinc-400 hover:text-white"
                           }`}
                         >
                           {lbl}
                         </button>
                       ))}
                     </div>
-                    <p className="mt-1.5 text-[10px] leading-snug text-slate-500">
+                    <p className="mt-2 text-[11px] leading-snug text-zinc-500">
                       {t.settings.sidebarModeHint}
                     </p>
                   </div>
@@ -1931,7 +1931,7 @@ export function SettingsView({
                     <div className={labelTitleCls}>
                       {t.settings.scrollbarWidthLabel}
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-white/[0.04] p-1">
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-white/[0.04] p-1">
                       {(
                         [
                           ["thin", t.settings.scrollbarThin],
@@ -1945,17 +1945,17 @@ export function SettingsView({
                           onClick={() =>
                             updateUiSetting({ scrollbar_width: val })
                           }
-                          className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                          className={`rounded-lg py-2 text-xs font-semibold transition ${
                             currentUi.scrollbar_width === val
-                              ? "bg-[var(--accent)] text-white shadow-sm"
-                              : "text-slate-400 hover:text-white"
+                              ? "bg-[var(--accent)] text-white"
+                              : "text-zinc-400 hover:text-white"
                           }`}
                         >
                           {lbl}
                         </button>
                       ))}
                     </div>
-                    <p className="mt-1.5 text-[10px] leading-snug text-slate-500">
+                    <p className="mt-2 text-[11px] leading-snug text-zinc-500">
                       {t.settings.scrollbarHint}
                     </p>
                   </div>
@@ -1983,8 +1983,8 @@ export function SettingsView({
             <>
               <section className={sectionCls}>
                 <div className="flex items-center gap-2">
-                  <Keyboard className="h-4 w-4 text-[var(--accent-hover)]" />
-                  <h2 className="text-sm font-bold text-white">
+                  <Keyboard strokeWidth={1.5} className="h-4 w-4 text-zinc-300" />
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.hotkeysTitle}
                   </h2>
                   <InfoTooltip text={t.settings.tips.hotkeys} />
@@ -2052,12 +2052,12 @@ export function SettingsView({
                   )}
                 </div>
                 {isLinux && (
-                  <div className="rounded-xl bg-white/[0.03] p-3 text-[11px] leading-relaxed text-slate-400 ring-1 ring-white/[0.06]">
-                    <div className="mb-1 font-semibold text-slate-300">
+                  <div className="rounded-lg bg-white/[0.03] p-3 text-[11px] leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">
+                    <div className="mb-1 font-semibold text-zinc-300">
                       {t.settings.hotkeysLinuxTitle}
                     </div>
                     <p>{t.settings.hotkeysLinuxHint}</p>
-                    <pre className="mt-2 overflow-x-auto rounded-lg bg-black/40 p-2 font-mono text-[10px] text-slate-300">{`niri: Mod+Shift+S { spawn "ikoch" "--save-clip"; }
+                    <pre className="mt-2 overflow-x-auto rounded-lg bg-black/40 p-2 font-mono tabular-nums text-[11px] text-zinc-300">{`niri: Mod+Shift+S { spawn "ikoch" "--save-clip"; }
 Hyprland: bind = SUPER SHIFT, S, exec, ikoch --save-clip
 Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                   </div>
@@ -2068,15 +2068,15 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
               <section className={sectionCls}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Database className="h-4 w-4 text-[var(--accent-hover)]" />
+                    <Database strokeWidth={1.5} className="h-4 w-4 text-zinc-300" />
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="text-sm font-bold text-white">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-sm font-semibold text-white">
                           {t.settings.editorCacheTitle}
                         </h2>
                         <InfoTooltip text={t.settings.tips.editorCache} />
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-zinc-400">
                         {t.settings.editorCacheSubtitle}
                       </p>
                     </div>
@@ -2086,36 +2086,36 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                     onClick={() => void refreshCacheStats()}
                     className={actionChipBtn}
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw strokeWidth={1.5} className="h-4 w-4" />
                     {t.settings.recalculateBtn}
                   </button>
                 </div>
 
                 {/* Live Cache Size Breakdown */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-black/25 p-3.5 ring-1 ring-white/[0.06]">
-                    <div className="text-[11px] font-medium text-slate-400">
+                  <div className="rounded-lg bg-black/25 p-4 ring-1 ring-white/[0.06]">
+                    <div className="text-[11px] font-medium text-zinc-400">
                       {t.settings.tempCacheCardLabel}
                     </div>
                     <div className="mt-1 flex items-baseline justify-between">
-                      <span className="font-mono text-base font-bold text-white">
+                      <span className="font-mono tabular-nums text-base font-semibold text-white">
                         {formatBytes(cacheStats.temp_bytes, lang)}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-zinc-400">
                         {t.filesCount(cacheStats.temp_file_count)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-black/25 p-3.5 ring-1 ring-white/[0.06]">
-                    <div className="text-[11px] font-medium text-slate-400">
+                  <div className="rounded-lg bg-black/25 p-4 ring-1 ring-white/[0.06]">
+                    <div className="text-[11px] font-medium text-zinc-400">
                       {t.settings.metadataCardLabel}
                     </div>
                     <div className="mt-1 flex items-baseline justify-between">
-                      <span className="font-mono text-base font-bold text-emerald-300">
+                      <span className="font-mono tabular-nums text-base font-semibold text-white">
                         {formatBytes(cacheStats.metadata_bytes, lang)}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-zinc-400">
                         {t.filesCount(cacheStats.metadata_file_count)}
                       </span>
                     </div>
@@ -2123,7 +2123,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                 </div>
 
                 {/* Cleanup Mode Radio Cards */}
-                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   {(
                     [
                       [
@@ -2160,7 +2160,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                             },
                           }))
                         }
-                        className={`rounded-xl p-3 text-left transition ${
+                        className={`rounded-lg p-3 text-left transition ${
                           active
                             ? "bg-[rgb(var(--accent-rgb)/0.16)] ring-2 ring-[var(--accent)]"
                             : "bg-white/[0.025] ring-1 ring-white/[0.06] hover:bg-white/[0.05]"
@@ -2169,7 +2169,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                         <div className="text-xs font-semibold text-white">
                           {title}
                         </div>
-                        <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                        <div className="mt-1 text-[11px] leading-snug text-zinc-400">
                           {desc}
                         </div>
                       </button>
@@ -2178,16 +2178,16 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                 </div>
 
                 {draft.storage.editor_cache.mode === "timer_and_limit" && (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl bg-black/25 p-4 ring-1 ring-white/[0.06] md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 rounded-lg bg-black/25 p-4 ring-1 ring-white/[0.06] md:grid-cols-2">
                     <div>
-                      <div className="flex items-center justify-between text-xs text-slate-300">
+                      <div className="flex items-center justify-between text-xs text-zinc-300">
                         <span>{t.settings.checkIntervalLabel}</span>
-                        <span className="rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.32)]">
+                        <span className="rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono tabular-nums text-[11px] font-medium text-zinc-200 ring-1 ring-white/[0.08]">
                           {draft.storage.editor_cache.interval_minutes}{" "}
                           {t.minWord}
                         </span>
                       </div>
-                      <div className="mt-2.5 flex items-center gap-1.5">
+                      <div className="mt-3 flex items-center gap-2">
                         {[15, 30, 60].map((mins) => (
                           <button
                             key={mins}
@@ -2204,11 +2204,11 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                                 },
                               }))
                             }
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                            className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                               draft.storage.editor_cache.interval_minutes ===
                               mins
                                 ? "bg-[var(--accent)] text-white"
-                                : "bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]"
+                                : "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
                             }`}
                           >
                             {mins}
@@ -2236,12 +2236,12 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                               },
                             }));
                           }}
-                          className="ml-auto w-20 rounded-lg bg-black/40 px-2.5 py-1 text-xs text-white ring-1 ring-white/[0.08] outline-none"
+                          className="ml-auto w-20 rounded-lg bg-black/40 px-3 py-1 text-xs text-white ring-1 ring-white/[0.08] outline-none"
                         />
                       </div>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       <AccentSlider
                         label={t.settings.cacheLimitLabel}
                         valueBadge={`${draft.storage.editor_cache.max_size_mb} ${t.mbWord}`}
@@ -2262,7 +2262,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                           }))
                         }
                       />
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         {[100, 250, 500].map((mb) => (
                           <button
                             key={mb}
@@ -2279,10 +2279,10 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                                 },
                               }))
                             }
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                            className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                               draft.storage.editor_cache.max_size_mb === mb
                                 ? "bg-[var(--accent)] text-white"
-                                : "bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]"
+                                : "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.1]"
                             }`}
                           >
                             {mb} {t.mbWord}
@@ -2294,16 +2294,16 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-                  <span className="truncate font-mono text-[11px] text-slate-400">
+                  <span className="truncate font-mono tabular-nums text-[11px] text-zinc-400">
                     {draft.storage.temp_dir}
                   </span>
                   <button
                     type="button"
                     disabled={clearingCache}
                     onClick={() => void handleClearEditorCacheNow()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[rgb(var(--accent-rgb)/0.18)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.4)] transition hover:bg-[var(--accent)] hover:text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-4 py-2 text-xs font-medium text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.32)] transition-colors hover:bg-[var(--accent)] hover:text-white disabled:opacity-50"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                     {clearingCache
                       ? t.settings.clearingCache
                       : t.settings.clearCacheNowBtn}
@@ -2312,17 +2312,17 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
               </section>
 
               <section className={sectionCls}>
-                <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm font-bold text-white">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.diskAndQuotaTitle}
                   </h2>
                   <InfoTooltip text={t.settings.tips.storagePaths} />
                 </div>
 
                 <div>
-                  <label className="block text-xs text-slate-300">
+                  <label className="block text-xs text-zinc-300">
                     {t.settings.outputDirLabel}
-                    <div className="mt-1.5 flex gap-2">
+                    <div className="mt-2 flex gap-2">
                       <input
                         type="text"
                         value={draft.storage.output_dir}
@@ -2335,12 +2335,12 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                             },
                           }))
                         }
-                        className="flex-1 rounded-xl bg-black/35 px-3 py-2 font-mono text-xs text-white ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
+                        className="flex-1 rounded-lg bg-black/35 px-3 py-2 font-mono tabular-nums text-xs text-white ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
                       />
                       <button
                         type="button"
                         onClick={onOpenFolder}
-                        className="rounded-xl bg-white/[0.06] px-3.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.12] hover:text-white"
+                        className="rounded-lg bg-white/[0.06] px-4 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.12] hover:text-white"
                       >
                         {t.settings.openBtn}
                       </button>
@@ -2353,7 +2353,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                   hint={t.settings.advancedStorageHint}
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <label className="block text-xs text-slate-300">
+                    <label className="block text-xs text-zinc-300">
                       {t.settings.tempDirLabel}
                       <input
                         type="text"
@@ -2368,7 +2368,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                       />
                     </label>
 
-                    <label className="block text-xs text-slate-300">
+                    <label className="block text-xs text-zinc-300">
                       {t.settings.maxStorageLabel}
                       <input
                         type="number"
@@ -2388,7 +2388,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                       />
                     </label>
 
-                    <label className="block text-xs text-slate-300">
+                    <label className="block text-xs text-zinc-300">
                       {t.settings.maxAgeLabel}
                       <input
                         type="number"
@@ -2408,7 +2408,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                       />
                     </label>
 
-                    <label className="block text-xs text-slate-300">
+                    <label className="block text-xs text-zinc-300">
                       {t.settings.trashRetentionLabel}
                       <input
                         type="number"
@@ -2448,17 +2448,17 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                         type="button"
                         disabled={emptyingTrash}
                         onClick={() => void handleEmptyTrashNow()}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/35 transition hover:bg-rose-500 hover:text-white disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 ring-1 ring-rose-500/35 transition hover:bg-rose-500 hover:text-white disabled:opacity-50"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                         {t.settings.emptyTrashBtn}
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleCleanupNow()}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/35 transition hover:bg-amber-500 hover:text-slate-950"
+                        className="inline-flex items-center gap-2 rounded-lg bg-white/[0.06] px-4 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.1] transition-colors hover:bg-white/[0.12] hover:text-white"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                         {t.settings.cleanupDiskBtn}
                       </button>
                     </div>
@@ -2471,7 +2471,7 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
           {tab === "system" && (
             <>
               <section className={sectionCls}>
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-semibold text-white">
                   {t.settings.systemTitle}
                 </h2>
                 <ToggleSwitch
@@ -2515,13 +2515,13 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
               <section className={sectionCls}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Download className="h-4 w-4 text-[var(--accent-hover)]" />
-                    <h2 className="text-sm font-bold text-white">
+                    <Download strokeWidth={1.5} className="h-4 w-4 text-zinc-300" />
+                    <h2 className="text-sm font-semibold text-white">
                       {t.settings.updatesTitle}
                     </h2>
                     <InfoTooltip text={t.settings.tips.updates} />
                   </div>
-                  <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-300">
+                  <span className="rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono tabular-nums text-[11px] font-medium text-zinc-300 ring-1 ring-white/[0.08]">
                     {t.settings.currentVersionLabel}: v
                     {updateInfo?.current_version || appVersion || "0.2.3"}
                   </span>
@@ -2538,15 +2538,14 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                   label={t.settings.autoCheckUpdates}
                 />
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     disabled={checkingUpdates}
                     onClick={() => void handleCheckUpdates()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-slate-200 ring-1 ring-white/[0.1] hover:bg-white/[0.1] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-2 text-xs font-semibold text-zinc-200 ring-1 ring-white/[0.1] hover:bg-white/[0.1] disabled:opacity-50"
                   >
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 ${checkingUpdates ? "animate-spin" : ""}`}
+                    <RefreshCw strokeWidth={1.5} className={`h-4 w-4 ${checkingUpdates ? "animate-spin" : ""}`}
                     />
                     {checkingUpdates
                       ? t.settings.checkingUpdates
@@ -2556,14 +2555,14 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                 </div>
 
                 {updateError && (
-                  <div className="rounded-xl bg-rose-500/10 px-3.5 py-3 text-xs leading-relaxed text-rose-200 ring-1 ring-rose-500/30">
+                  <div className="rounded-lg bg-rose-500/10 px-4 py-3 text-xs leading-relaxed text-rose-200 ring-1 ring-rose-500/30">
                     {updateError}
                   </div>
                 )}
 
                 {checkingUpdates && !updateError && (
-                  <div className="flex items-center gap-2 rounded-xl bg-white/[0.03] px-3.5 py-3 text-xs text-slate-300 ring-1 ring-white/[0.06]">
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin text-[var(--accent-hover)]" />
+                  <div className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-4 py-3 text-xs text-zinc-300 ring-1 ring-white/[0.06]">
+                    <RefreshCw strokeWidth={1.5} className="h-4 w-4 animate-spin text-[var(--accent-hover)]" />
                     {t.settings.checkingUpdates}
                   </div>
                 )}
@@ -2572,8 +2571,8 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                   !updateInfo.has_update &&
                   !checkingUpdates &&
                   !updateError && (
-                    <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3.5 py-3 text-xs font-medium text-emerald-200 ring-1 ring-emerald-500/25">
-                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-300/90 ring-1 ring-emerald-500/20">
+                      <CheckCircle2 strokeWidth={1.5} className="h-4 w-4 shrink-0" />
                       <span>
                         {t.settings.upToDate} (v{updateInfo.latest_version})
                       </span>
@@ -2581,10 +2580,10 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                   )}
 
                 {updateInfo?.has_update && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[rgb(var(--accent-rgb)/0.12)] px-3.5 py-3 ring-1 ring-[rgb(var(--accent-rgb)/0.35)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[rgb(var(--accent-rgb)/0.12)] px-4 py-3 ring-1 ring-[rgb(var(--accent-rgb)/0.35)]">
                     <div className="text-xs font-semibold text-white">
                       {t.settings.updateAvailable}{" "}
-                      <span className="font-mono text-[var(--accent-hover)]">
+                      <span className="font-mono tabular-nums text-white">
                         v{updateInfo.latest_version}
                       </span>
                     </div>
@@ -2592,9 +2591,9 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                       type="button"
                       disabled={installingUpdate || !updateInfo.download_url}
                       onClick={() => void handleInstallUpdate()}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download strokeWidth={1.5} className="h-4 w-4" />
                       {installingUpdate
                         ? t.settings.installingUpdate
                         : `${t.settings.downloadInstallBtn} (v${updateInfo.latest_version})`}
@@ -2603,12 +2602,12 @@ Sway: bindsym $mod+Shift+s exec ikoch --save-clip`}</pre>
                 )}
 
                 {updateInfo?.release_notes && (
-                  <div className="rounded-xl bg-black/20 p-4 ring-1 ring-white/[0.06]">
+                  <div className="rounded-lg bg-black/20 p-4 ring-1 ring-white/[0.06]">
                     <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                      <div className="text-xs font-semibold text-zinc-200">
                         {t.settings.releaseNotesLabel}
                       </div>
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-mono tabular-nums text-[11px] text-zinc-400">
                         v{updateInfo.latest_version}
                       </span>
                     </div>
