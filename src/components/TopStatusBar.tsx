@@ -158,7 +158,7 @@ export function TopStatusBar({
 
   let statusBadge = (
     <span
-      className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-slate-300 ring-1 ring-white/[0.06]"
+      className="pointer-events-none inline-flex items-center gap-2 text-xs font-medium text-slate-400"
       title={t.topBar.idleHint}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
@@ -169,7 +169,7 @@ export function TopStatusBar({
   if (daemon.privacy_mode) {
     statusBadge = (
       <span
-        className="pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-500/35"
+        className="pointer-events-none inline-flex items-center gap-1.5 text-xs font-medium text-amber-300"
         title={t.topBar.privacyHint}
       >
         <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
@@ -179,7 +179,7 @@ export function TopStatusBar({
   } else if (isRecording && daemon.active_session) {
     statusBadge = (
       <span
-        className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-200 ring-1 ring-rose-500/45"
+        className="pointer-events-none inline-flex items-center gap-2 text-xs font-medium tabular-nums text-rose-300"
         title={t.topBar.recordingHint}
       >
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" />
@@ -189,10 +189,10 @@ export function TopStatusBar({
   } else if (daemon.tray_state === "buffering") {
     statusBadge = (
       <span
-        className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/35"
+        className="pointer-events-none inline-flex items-center gap-2 text-xs font-medium tabular-nums text-slate-300"
         title={t.topBar.bufferingHint}
       >
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
         {t.topBar.buffering(
           daemon.buffer_fill_sec.toFixed(0),
           daemon.buffer_capacity_sec
@@ -202,7 +202,7 @@ export function TopStatusBar({
   } else if (daemon.tray_state === "error") {
     statusBadge = (
       <span
-        className="pointer-events-none inline-flex items-center gap-2 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300 ring-1 ring-rose-500/35"
+        className="pointer-events-none inline-flex items-center gap-2 text-xs font-medium text-rose-300"
         title={t.topBar.errorHint}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
@@ -218,7 +218,7 @@ export function TopStatusBar({
   return (
     <header
       data-tauri-drag-region
-      className="flex h-12 shrink-0 select-none items-center justify-between gap-2 border-b border-white/[0.06] bg-[var(--bg-panel)] pl-3.5 pr-1.5"
+      className="flex h-12 shrink-0 select-none items-center justify-between gap-2 border-b border-white/[0.08] bg-[var(--bg-sidebar)] pl-4 pr-2"
     >
       {/* Left minimalist OD Clip brand emblem + Live Status (draggable) */}
       <div
@@ -235,7 +235,7 @@ export function TopStatusBar({
             alt="OD Clip"
             className="h-5 w-5 shrink-0 rounded-md object-contain"
           />
-          <span className="text-[13px] font-bold tracking-tight text-[var(--text-primary)]">
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
             OD Clip
           </span>
         </div>
@@ -244,7 +244,7 @@ export function TopStatusBar({
 
         {daemon.active_game && !daemon.privacy_mode && (
           <span
-            className="pointer-events-none hidden items-center gap-1.5 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-hover)] md:inline-flex"
+            className="pointer-events-none hidden items-center gap-1.5 text-xs font-medium text-slate-300 md:inline-flex"
             title={t.topBar.activeGameTitle(daemon.active_game.executable_name)}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
@@ -262,7 +262,7 @@ export function TopStatusBar({
 
       {/* Quick actions + Native-feeling frameless window controls */}
       <div className="flex shrink-0 items-center gap-1.5">
-        <div className="flex items-center rounded-xl bg-white/[0.04] ring-1 ring-white/[0.06] transition focus-within:ring-[rgb(var(--accent-rgb)/0.6)]">
+        <div className="flex h-8 items-center rounded-lg bg-white/[0.04] ring-1 ring-white/[0.08] transition-colors focus-within:ring-[rgb(var(--accent-rgb)/0.6)]">
           <div
             className="flex items-center pl-2.5 text-slate-400"
             title={t.topBar.captureSourceTooltip}
@@ -311,7 +311,7 @@ export function TopStatusBar({
                   )
                 : t.topBar.saveClipHintEmpty
           }
-          className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`inline-flex items-center gap-1.5 h-8 rounded-lg px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             canSaveClip
               ? "bg-[var(--accent)] text-white shadow-sm hover:bg-[var(--accent-hover)]"
               : "bg-white/[0.04] text-slate-400 hover:bg-white/[0.08] hover:text-slate-200"
@@ -321,7 +321,7 @@ export function TopStatusBar({
           <span className="hidden lg:inline">
             {t.topBar.saveClip(hotkeys.save_clip)}
           </span>
-          <span className="lg:hidden">{hotkeys.save_clip}</span>
+          <span className="od-keycap lg:hidden">{hotkeys.save_clip}</span>
         </button>
 
         <button
@@ -333,10 +333,10 @@ export function TopStatusBar({
               ? t.topBar.stopSessionHint(hotkeys.toggle_session)
               : t.topBar.startSessionHint(hotkeys.toggle_session)
           }
-          className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`inline-flex items-center gap-1.5 h-8 rounded-lg px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             isRecording
-              ? "bg-rose-600 text-white shadow-sm hover:bg-rose-500"
-              : "bg-white/[0.05] text-slate-200 hover:bg-rose-500/20 hover:text-white"
+              ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+              : "bg-white/[0.05] text-slate-200 hover:bg-white/[0.08] hover:text-white"
           }`}
         >
           {isRecording ? (
@@ -346,7 +346,7 @@ export function TopStatusBar({
             </>
           ) : (
             <>
-              <Disc className="h-3.5 w-3.5 text-rose-400" />
+              <Disc className="h-4 w-4 text-[var(--accent-hover)]" strokeWidth={1.5} />
               <span className="hidden lg:inline">
                 {t.topBar.startSession(hotkeys.toggle_session)}
               </span>
@@ -357,20 +357,20 @@ export function TopStatusBar({
         <button
           type="button"
           onClick={onAddBookmark}
-          className="inline-flex items-center gap-1 rounded-xl bg-white/[0.05] px-2 py-1 text-xs font-medium text-amber-300 transition hover:bg-amber-500/15"
+          className="inline-flex items-center gap-1 h-8 rounded-lg bg-white/[0.05] px-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/[0.08]"
           title={t.topBar.addBookmarkHint(hotkeys.add_bookmark)}
         >
           <Bookmark className="h-3.5 w-3.5" />
-          <span className="hidden xl:inline">{hotkeys.add_bookmark}</span>
+          <span className="od-keycap hidden xl:inline-flex">{hotkeys.add_bookmark}</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleMicMute}
-          className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-xs font-medium transition ${
+          className={`inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors ${
             daemon.mic_muted
               ? "bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
-              : "bg-white/[0.05] text-slate-200 hover:bg-emerald-500/15"
+              : "bg-white/[0.05] text-slate-200 hover:bg-white/[0.08]"
           }`}
           title={
             daemon.mic_muted
@@ -381,14 +381,14 @@ export function TopStatusBar({
           {daemon.mic_muted ? (
             <MicOff className="h-3.5 w-3.5 text-rose-400" />
           ) : (
-            <Mic className="h-3.5 w-3.5 text-emerald-400" />
+            <Mic className="h-4 w-4" strokeWidth={1.5} />
           )}
         </button>
 
         <button
           type="button"
           onClick={onTogglePrivacy}
-          className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 text-xs font-medium transition ${
+          className={`inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors ${
             daemon.privacy_mode
               ? "bg-amber-500/20 text-amber-200 ring-1 ring-amber-500/50"
               : "bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-slate-200"
