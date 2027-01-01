@@ -141,14 +141,14 @@ export function ScreenshotGrid({
 
   if (shots !== null && visible.length === 0) {
     return (
-      <div className="flex h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.02] p-8 text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.05]">
-          <Camera className="h-6 w-6 text-[var(--accent-hover)]" />
+      <div className="flex h-80 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] p-8 text-center">
+        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.04] ring-1 ring-white/[0.06]">
+          <Camera strokeWidth={1.5} className="h-4 w-4 text-neutral-400" />
         </div>
-        <div className="text-sm font-bold text-white">
+        <div className="text-sm font-semibold text-neutral-50">
           {t.library.screenshotEmptyTitle}
         </div>
-        <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-400">
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-neutral-400">
           {t.library.screenshotEmptyDesc}
         </p>
       </div>
@@ -159,7 +159,7 @@ export function ScreenshotGrid({
     <>
       <div
         className={`grid grid-cols-1 ${
-          gridColumns === 6 ? "gap-3" : "gap-5"
+          gridColumns === 6 ? "gap-3" : "gap-4"
         } ${
           gridColumns === 2
             ? "sm:grid-cols-2"
@@ -184,7 +184,7 @@ export function ScreenshotGrid({
                   prev === shot.path ? null : prev
                 )
               }
-              className="group flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-card,rgba(255,255,255,0.03))] ring-1 ring-[var(--border-subtle,rgba(255,255,255,0.06))] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:ring-[rgb(var(--accent-rgb)/0.55)]"
+              className="group flex flex-col overflow-hidden rounded-xl bg-neutral-900 ring-1 ring-white/[0.06] transition-colors duration-150 hover:ring-white/[0.14]"
             >
               <div
                 onClick={() => setLightboxPath(shot.path)}
@@ -195,26 +195,26 @@ export function ScreenshotGrid({
                   alt={shot.name}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  className="h-full w-full object-cover"
                 />
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute inset-x-3 bottom-3 flex translate-y-1 items-center justify-center gap-1.5 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100"
+                  className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
                 >
                   <button
                     type="button"
                     onClick={() => void handleCopy(shot)}
                     title={t.library.copyHint}
-                    className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       copiedPath === shot.path
-                        ? "bg-emerald-600 text-white"
-                        : "bg-black/80 text-slate-100 hover:bg-emerald-600 hover:text-white"
+                        ? "bg-[var(--accent)] text-white"
+                        : "bg-black/80 text-neutral-100 hover:bg-neutral-800 hover:text-white"
                     }`}
                   >
                     {copiedPath === shot.path ? (
-                      <Check className="h-3.5 w-3.5" />
+                      <Check strokeWidth={1.5} className="h-4 w-4" />
                     ) : (
-                      <ClipboardCopy className="h-3.5 w-3.5" />
+                      <ClipboardCopy strokeWidth={1.5} className="h-4 w-4" />
                     )}
                     {t.library.copyCtrlV}
                   </button>
@@ -226,15 +226,15 @@ export function ScreenshotGrid({
                       )
                     }
                     title={t.library.openFolder}
-                    className="rounded-xl bg-black/80 p-1.5 text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
+                    className="rounded-lg bg-black/80 p-2 text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white"
                   >
-                    <FolderSearch className="h-3.5 w-3.5" />
+                    <FolderSearch strokeWidth={1.5} className="h-4 w-4" />
                   </button>
                   {isConfirmDelete ? (
                     <button
                       type="button"
                       onClick={() => void handleDelete(shot)}
-                      className="rounded-xl bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
+                      className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-500"
                     >
                       {t.library.deleteConfirmBtn}
                     </button>
@@ -243,21 +243,21 @@ export function ScreenshotGrid({
                       type="button"
                       onClick={() => setConfirmDeletePath(shot.path)}
                       title={t.library.screenshotDelete}
-                      className="rounded-xl bg-black/80 p-1.5 text-slate-200 transition-colors hover:bg-rose-600 hover:text-white"
+                      className="rounded-lg bg-black/80 p-2 text-neutral-200 transition-colors hover:bg-rose-600 hover:text-white"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                     </button>
                   )}
                 </div>
               </div>
-              <div className="flex flex-col gap-0.5 px-3.5 py-3">
+              <div className="flex flex-col gap-1 px-4 py-3">
                 <div
-                  className="truncate text-xs font-semibold text-slate-100"
+                  className="truncate text-xs font-semibold text-neutral-100"
                   title={shot.name}
                 >
                   {shot.name.replace(/\.png$/i, "")}
                 </div>
-                <div className="text-[11px] tabular-nums text-slate-400">
+                <div className="font-mono text-[11px] tabular-nums text-neutral-500">
                   {formatDate(shot.created_at, lang)}
                   {shot.width > 0 &&
                     ` • ${shot.width}×${shot.height}`}
@@ -278,7 +278,7 @@ export function ScreenshotGrid({
             src={toAssetUrl(lightbox.path, lightbox.file_size_bytes)}
             alt={lightbox.name}
             draggable={false}
-            className={`max-h-full max-w-full select-none rounded-xl object-contain shadow-2xl ${
+            className={`max-h-full max-w-full select-none rounded-xl object-contain ${
               zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
             }`}
             style={{
@@ -330,9 +330,9 @@ export function ScreenshotGrid({
           <button
             type="button"
             onClick={() => setLightboxPath(null)}
-            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+            className="absolute right-4 top-4 rounded-lg bg-white/[0.08] p-2 text-white transition-colors hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(var(--accent-rgb)/0.7)]"
           >
-            <X className="h-5 w-5" />
+            <X strokeWidth={1.5} className="h-4 w-4" />
           </button>
           {lightboxIndex > 0 && (
             <button
@@ -341,9 +341,9 @@ export function ScreenshotGrid({
                 e.stopPropagation();
                 setLightboxPath(visible[lightboxIndex - 1].path);
               }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+              className="absolute left-4 top-1/2 -translate-y-1/2 rounded-lg bg-white/[0.08] p-2 text-white transition-colors hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(var(--accent-rgb)/0.7)]"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft strokeWidth={1.5} className="h-4 w-4" />
             </button>
           )}
           {lightboxIndex < visible.length - 1 && (
@@ -353,12 +353,12 @@ export function ScreenshotGrid({
                 e.stopPropagation();
                 setLightboxPath(visible[lightboxIndex + 1].path);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+              className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg bg-white/[0.08] p-2 text-white transition-colors hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(var(--accent-rgb)/0.7)]"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight strokeWidth={1.5} className="h-4 w-4" />
             </button>
           )}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-4 py-1.5 text-xs text-slate-200">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg bg-black/80 px-3 py-2 text-xs tabular-nums text-neutral-200">
             {lightbox.name} • {formatDate(lightbox.created_at, lang)}
             {lightbox.width > 0 &&
               ` • ${lightbox.width}×${lightbox.height}`}
