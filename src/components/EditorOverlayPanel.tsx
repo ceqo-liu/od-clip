@@ -20,9 +20,9 @@ interface SliderRowProps {
 function SliderRow({ label, value, min, max, step, display, onChange }: SliderRowProps) {
   return (
     <label className="block">
-      <span className="mb-1 flex items-center justify-between text-[11px] text-slate-300">
+      <span className="mb-1 flex items-center justify-between text-[11px] text-zinc-300">
         <span>{label}</span>
-        <span className="font-mono font-semibold text-slate-100">{display}</span>
+        <span className="font-mono tabular-nums font-semibold text-zinc-100">{display}</span>
       </span>
       <input
         type="range"
@@ -39,14 +39,14 @@ function SliderRow({ label, value, min, max, step, display, onChange }: SliderRo
 }
 
 const cardCls =
-  "space-y-3 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]";
+  "space-y-3 rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]";
 const titleCls =
-  "text-[11px] font-bold uppercase tracking-wider text-slate-400";
+  "text-xs font-semibold text-zinc-200";
 const segBtn = (active: boolean) =>
-  `flex-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition ${
+  `flex-1 rounded-lg px-2 py-2 text-[11px] font-semibold transition-colors ${
     active
-      ? "bg-[var(--accent)] text-white"
-      : "bg-white/[0.05] text-slate-400 hover:text-white"
+      ? "bg-[rgb(var(--accent-rgb)/0.16)] text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.45)]"
+      : "bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.06] hover:bg-white/[0.08] hover:text-zinc-100"
   }`;
 
 export interface OverlayPanelProps {
@@ -87,21 +87,21 @@ export function OverlayPanel({
   return (
     <div className={cardCls}>
       <div className={titleCls}>{t.editor.overlayTitle}</div>
-      <label className="flex cursor-pointer items-center justify-between text-xs text-slate-200">
+      <label className="flex cursor-pointer items-center justify-between text-xs text-zinc-200">
         <span>{t.editor.overlayEnable}</span>
         <input
           type="checkbox"
           checked={enabled}
           onChange={(e) => onEnabledChange(e.target.checked)}
-          className="h-4 w-4 accent-[#E11D48]"
+          className="h-4 w-4 accent-[var(--accent)]"
         />
       </label>
       {!hasEvents && (
-        <p className="rounded-lg bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-200/90 ring-1 ring-amber-500/20">
+        <p className="rounded-lg bg-white/[0.04] px-3 py-2 text-[11px] leading-snug text-zinc-300 ring-1 ring-white/[0.08]">
           {t.editor.overlayNoEvents}
         </p>
       )}
-      <div className="flex gap-1.5">
+      <div className="flex gap-2">
         {modes.map((m) => (
           <button
             key={m.value}
@@ -132,10 +132,10 @@ export function OverlayPanel({
         onChange={(v) => patch({ opacity: v })}
       />
       <div>
-        <div className="mb-1.5 text-[11px] text-slate-300">
+        <div className="mb-2 text-[11px] text-zinc-300">
           {t.editor.overlayPosition}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {presets.map((p) => (
             <button
               key={p.label}
@@ -197,7 +197,7 @@ export interface EffectsPanelProps {
 }
 
 const inputCls =
-  "w-full rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-xs text-slate-100 outline-none ring-1 ring-white/[0.08] placeholder:text-slate-500 focus:ring-[var(--accent)]";
+  "w-full rounded-lg bg-white/[0.04] px-3 py-2 text-xs tabular-nums text-zinc-100 outline-none ring-1 ring-white/[0.08] placeholder:text-zinc-500 focus:ring-[var(--accent)]";
 
 export function EffectsPanel({
   fadeInSec,
@@ -238,7 +238,7 @@ export function EffectsPanel({
     { label: t.editor.transitionSlide, value: "slide_left" },
   ];
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <div className={cardCls}>
         <div className={titleCls}>{t.editor.textEffectTitle}</div>
         <input
@@ -250,10 +250,10 @@ export function EffectsPanel({
           className={inputCls}
         />
         <div>
-          <div className="mb-1.5 text-[11px] text-slate-300">
+          <div className="mb-2 text-[11px] text-zinc-300">
             {t.editor.textEffectPosition}
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             {positions.map((p) => (
               <button
                 key={p.value}
@@ -276,10 +276,10 @@ export function EffectsPanel({
           onChange={(v) => patchText({ size: v })}
         />
         <div>
-          <div className="mb-1.5 text-[11px] text-slate-300">
+          <div className="mb-2 text-[11px] text-zinc-300">
             {t.editor.textEffectColor}
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             {colors.map((c) => (
               <button
                 key={c.value}
@@ -288,7 +288,7 @@ export function EffectsPanel({
                 className={segBtn(textEffect.color === c.value)}
               >
                 <span
-                  className="mr-1 inline-block h-2.5 w-2.5 rounded-full ring-1 ring-white/40"
+                  className="mr-1 inline-block h-3 w-3 rounded-full ring-1 ring-white/40"
                   style={{ backgroundColor: c.value }}
                 />
                 {c.label}
@@ -296,9 +296,9 @@ export function EffectsPanel({
             ))}
           </div>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           <label className="flex-1">
-            <span className="mb-1 block text-[11px] text-slate-300">
+            <span className="mb-1 block text-[11px] text-zinc-300">
               {t.editor.textEffectStart}
             </span>
             <input
@@ -312,7 +312,7 @@ export function EffectsPanel({
             />
           </label>
           <label className="flex-1">
-            <span className="mb-1 block text-[11px] text-slate-300">
+            <span className="mb-1 block text-[11px] text-zinc-300">
               {t.editor.textEffectEnd}
             </span>
             <input
@@ -330,7 +330,7 @@ export function EffectsPanel({
 
       <div className={cardCls}>
         <div className={titleCls}>{t.editor.colorFilterTitle}</div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
               key={f.value}
@@ -346,7 +346,7 @@ export function EffectsPanel({
 
       <div className={cardCls}>
         <div className={titleCls}>{t.editor.transitionTitle}</div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           {transitions.map((tr) => (
             <button
               key={tr.value}
@@ -358,7 +358,7 @@ export function EffectsPanel({
             </button>
           ))}
         </div>
-        <p className="text-[11px] leading-snug text-slate-500">
+        <p className="text-[11px] leading-snug text-zinc-500">
           {t.editor.transitionHint}
         </p>
       </div>
@@ -383,7 +383,7 @@ export function EffectsPanel({
           display={`${fadeOutSec.toFixed(1)}${t.secShort}`}
           onChange={onFadeOutChange}
         />
-        <p className="text-[11px] leading-snug text-slate-500">
+        <p className="text-[11px] leading-snug text-zinc-500">
           {t.editor.fadeHintLabel}
         </p>
       </div>
