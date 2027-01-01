@@ -41,16 +41,19 @@
 }
 
 [data-theme="crimson_pro"] {
-  --bg-app: #141415;
-  --bg-sidebar: #0f0f10;
-  --bg-panel: #19191b;
-  --bg-card: #1f1f21;
-  --bg-elevated: #262628;
-  --border-subtle: rgba(237, 237, 237, 0.08);
+  /* Glassmorphism: translucent dark glass over Windows acrylic.
+     App layer ~87% opaque; panels are white-tinted glass. */
+  --bg-app: rgba(18, 18, 20, 0.87);
+  --bg-sidebar: rgba(255, 255, 255, 0.04);
+  --bg-panel: rgba(255, 255, 255, 0.05);
+  --bg-card: rgba(255, 255, 255, 0.06);
+  --bg-elevated: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  /* Crimson only where needed: active bar, recording dot, small badge. */
   --accent: #e11d48;
   --accent-hover: #f43f5e;
   --accent-rgb: 225 29 72;
-  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-soft: rgba(225, 29, 72, 0.1);
   --text-primary: #ededed;
   --text-secondary: #a1a1a6;
   --text-muted: #85858b;
@@ -182,6 +185,28 @@
 :root[data-glass="true"] header,
 :root[data-glass="true"] section {
   backdrop-filter: blur(14px);
+}
+
+/* Glassmorphism (default crimson theme): frosted panels, thin white
+   borders, neutral glass buttons. Crimson stays only on small
+   indicators (spans/dots/bars), never as big button fills. */
+[data-theme="crimson_pro"] aside,
+[data-theme="crimson_pro"] header,
+[data-theme="crimson_pro"] section {
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+}
+
+[data-theme="crimson_pro"] button.bg-\[var\(--accent\)\] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+[data-theme="crimson_pro"] button.hover\:bg-\[var\(--accent-hover\)\]:hover,
+[data-theme="crimson_pro"] button.hover\:bg-\[rgb\(var\(--accent-rgb\)\/0\.85\)\]:hover {
+  background-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 @layer base {

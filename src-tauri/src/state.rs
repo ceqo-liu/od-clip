@@ -363,7 +363,18 @@ pub fn open_or_focus_main_window(app: &AppHandle, route_hash: Option<&str>) {
             .min_inner_size(960.0, 620.0)
             .center();
         #[cfg(windows)]
-        let builder = builder.additional_browser_args(WEBVIEW2_BROWSER_ARGS);
+        let builder = builder
+            .additional_browser_args(WEBVIEW2_BROWSER_ARGS)
+            // Glassmorphism: transparent window + acrylic blur behind the
+            // translucent CSS background (rgba 0.87). Falls back to a plain
+            // translucent dark window where acrylic is unavailable.
+            .transparent(true)
+            .effects(
+                tauri::window::EffectsBuilder::new()
+                    .effect(tauri::window::Effect::Acrylic)
+                    .color(tauri::window::Color(18, 18, 20, 220))
+                    .build(),
+            );
         match builder.build() {
             Ok(win) => {
                 let _ = win.show();
