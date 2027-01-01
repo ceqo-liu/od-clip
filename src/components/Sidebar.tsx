@@ -46,8 +46,10 @@ export function Sidebar({
   const statusColor = daemon.privacy_mode
     ? "bg-amber-500"
     : daemon.tray_state === "recording"
-      ? "bg-rose-500"
-      : "bg-emerald-500";
+      ? "bg-[var(--accent)]"
+      : daemon.tray_state === "buffering"
+        ? "bg-[var(--accent)]"
+        : "bg-slate-500";
 
   const bufferTitle = `${t.sidebar.replayBuffer}: ${daemon.buffer_fill_sec.toFixed(
     0
@@ -83,7 +85,7 @@ export function Sidebar({
   return (
     <aside
       className={`flex shrink-0 flex-col justify-between border-r border-[var(--border-subtle,rgba(255,255,255,0.06))] bg-[var(--bg-sidebar,var(--bg-panel))] transition-[width,padding] duration-200 ${
-        compact ? "w-[4.5rem] px-2 py-3" : "w-52 p-3"
+        compact ? "w-[4.5rem] px-2 py-3" : "w-56 p-3"
       }`}
     >
       <div className="min-w-0">
@@ -94,7 +96,7 @@ export function Sidebar({
           }`}
         >
           {!compact && (
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               {t.sidebar.menuLabel}
             </span>
           )}
@@ -103,7 +105,7 @@ export function Sidebar({
             onClick={onToggleCompact}
             title={compact ? t.sidebar.expand : t.sidebar.collapse}
             aria-label={compact ? t.sidebar.expand : t.sidebar.collapse}
-            className="rounded-lg p-1.5 text-slate-400 ring-1 ring-white/[0.08] transition hover:bg-white/[0.06] hover:text-white"
+            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white"
           >
             {compact ? (
               <PanelLeftOpen className="h-4 w-4" />
@@ -125,27 +127,28 @@ export function Sidebar({
                 onClick={() => onSelectTab(item.id)}
                 title={compact ? item.label : undefined}
                 aria-label={item.label}
-                className={`group relative flex w-full items-center rounded-xl text-sm font-medium transition duration-150 active:scale-[0.98] ${
+                className={`group relative flex h-9 w-full items-center rounded-lg text-sm font-medium transition-colors duration-150 ${
                   compact
-                    ? "justify-center px-0 py-2.5"
-                    : "justify-between px-3 py-2.5 text-left"
+                    ? "justify-center px-0"
+                    : "justify-between px-3 text-left"
                 } ${
                   isActive
-                    ? "bg-[rgb(var(--accent-rgb)/0.16)] text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.38)]"
+                    ? "bg-white/[0.07] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     : "text-slate-300 hover:bg-white/[0.05] hover:text-white"
                 }`}
               >
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="ikoch-nav-pill absolute left-1 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent-hover)]"
+                    className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent)]"
                   />
                 )}
                 <span
-                  className={`flex items-center ${compact ? "" : "gap-2.5"}`}
+                  className={`flex items-center ${compact ? "" : "gap-2"}`}
                 >
                   <Icon
-                    className={`h-4 w-4 transition-transform duration-150 group-hover:scale-105 ${
+                    strokeWidth={1.5}
+                      className={`h-4 w-4 ${
                       isActive
                         ? "text-[var(--accent-hover)]"
                         : "text-slate-400"
@@ -155,11 +158,7 @@ export function Sidebar({
                 </span>
                 {!compact && item.badge && (
                   <span
-                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                      isActive
-                        ? "bg-[rgb(var(--accent-rgb)/0.28)] text-white"
-                        : "bg-white/[0.06] text-slate-400"
-                    }`}
+className="font-mono text-[11px] tabular-nums text-slate-500"
                   >
                     {item.badge}
                   </span>
@@ -194,10 +193,10 @@ export function Sidebar({
         </div>
       ) : (
         /* Live Replay Buffer Telemetry Card */
-        <div className="rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-            <span>{t.sidebar.replayBuffer}</span>
-            <span className="font-mono text-slate-400">
+        <div className="rounded-xl bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-200">
+            <span className="flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${statusColor}`} />{t.sidebar.replayBuffer}</span>
+            <span className="font-mono tabular-nums text-slate-400">
               {daemon.buffer_fill_sec.toFixed(0)}
               {t.secShort} / {daemon.buffer_capacity_sec}
               {t.secShort}
@@ -220,7 +219,7 @@ export function Sidebar({
             <span
               className={
                 daemon.mic_noise_suppression
-                  ? "text-emerald-400"
+                  ? "text-slate-200"
                   : "text-slate-500"
               }
             >
