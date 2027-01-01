@@ -94,13 +94,16 @@ function WaveformCanvas({
       for (const v of peaks) {
         if (v > trackMax) trackMax = v;
       }
-      const [bottom, mid, top] = muted ? MUTED_WAVEFORM_STOPS : theme.stops;
-      ctx.globalAlpha = muted ? 0.4 : 1;
-      const grad = ctx.createLinearGradient(0, height, 0, 0);
-      grad.addColorStop(0, bottom);
-      grad.addColorStop(0.55, mid);
-      grad.addColorStop(1, top);
-      ctx.fillStyle = grad;
+      // Track hues stay distinguishable but toned toward graphite, flat
+      // (no gradient) so the video carries the color, not the chrome.
+      const mid = muted ? MUTED_WAVEFORM_STOPS[1] : theme.stops[1];
+      const hex = parseInt(mid.slice(1), 16);
+      const mix = (c: number, g: number) => Math.round(c * 0.55 + g * 0.45);
+      ctx.globalAlpha = muted ? 0.35 : 0.9;
+      ctx.fillStyle = `rgb(${mix((hex >> 16) & 255, 64)},${mix(
+        (hex >> 8) & 255,
+        69
+      )},${mix(hex & 255, 77)})`;
 
       const slot = width / n;
       const gap = slot > 3 ? 1.5 : 0.5;
@@ -312,7 +315,7 @@ const WaveformLanes = memo(function WaveformLanes({
       }`}
     >
       {waveforms.length === 0 ? (
-        <div className="flex h-12 items-center justify-center rounded-lg bg-white/[0.025] text-xs text-slate-500">
+        <div className="flex h-12 items-center justify-center rounded-lg bg-white/[0.03] text-xs text-zinc-500 ring-1 ring-white/[0.06]">
           {loadingMedia ? loadingLabel : noAudioLabel}
         </div>
       ) : (
@@ -329,19 +332,17 @@ const WaveformLanes = memo(function WaveformLanes({
             <div
               key={`${wf.stream_ordinal}-${JSON.stringify(wf.kind)}`}
               data-track-key={key}
-              className={`rounded-lg px-2 transition-colors ${
-                isCollapsed ? "py-0.5" : "py-1"
-              } ${
+              className={`rounded-lg px-2 py-1 transition-colors ${
                 isHighlighted
-                  ? "bg-[rgb(var(--accent-rgb)/0.2)] ring-1 ring-[var(--accent-hover)]"
+                  ? "bg-[rgb(var(--accent-rgb)/0.14)] ring-1 ring-[rgb(var(--accent-rgb)/0.5)]"
                   : isDimmed
                     ? "bg-white/[0.015] opacity-55"
                     : "bg-white/[0.025]"
               }`}
             >
               <div
-                className={`flex items-center justify-between gap-1.5 text-[10px] font-medium ${
-                  isCollapsed ? "" : "mb-0.5"
+                className={`flex items-center justify-between gap-2 text-[11px] font-medium ${
+                  isCollapsed ? "" : "mb-1"
                 }`}
               >
                 <button
@@ -353,23 +354,23 @@ const WaveformLanes = memo(function WaveformLanes({
                   }}
                   title={isCollapsed ? expandHint : collapseHint}
                   aria-expanded={!isCollapsed}
-                  className="flex min-w-0 items-center gap-1 rounded px-0.5 text-left text-slate-300 transition-colors hover:text-white"
+                  className="flex min-w-0 items-center gap-1 rounded-lg px-1 text-left text-zinc-300 transition-colors hover:text-white"
                 >
                   {isCollapsed ? (
-                    <ChevronRight className="h-3 w-3 shrink-0 text-slate-500" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
                   ) : (
-                    <ChevronDown className="h-3 w-3 shrink-0 text-slate-500" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
                   )}
                   <span
                     className={`truncate ${
-                      muted ? "text-slate-500" : ""
+                      muted ? "text-zinc-500" : ""
                     }`}
                   >
                     {trackDisplayName(wf.kind, wf.label, lang)}
                   </span>
                 </button>
                 <span
-                  className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold ring-1 ${theme.badge} ${
+                  className={`shrink-0 rounded-lg bg-white/[0.06] px-2 py-1 font-mono tabular-nums text-[11px] font-semibold text-zinc-300 ring-1 ring-white/[0.1] ${
                     muted ? "opacity-65" : ""
                   }`}
                 >
@@ -574,25 +575,25 @@ export function TimelinePanel({
   );
 
   return (
-    <div className="shrink-0 rounded-2xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]">
+    <div className="shrink-0 rounded-xl bg-white/[0.03] px-3 py-3 ring-1 ring-white/[0.06]">
       {/* Timeline toolbar */}
       {!hideToolbar && (
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onSplitAtPlayhead}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--accent-rgb)/0.2)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-hover)] transition hover:bg-[var(--accent)] hover:text-white"
+            className="inline-flex items-center gap-2 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-3 py-2 text-xs font-semibold text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.4)] transition-colors hover:bg-[rgb(var(--accent-rgb)/0.24)]"
             title={t.timeline.splitHint}
           >
-            <Scissors className="h-3.5 w-3.5" />
+            <Scissors className="h-4 w-4" strokeWidth={1.5} />
             {t.timeline.split}
           </button>
 
           <button
             type="button"
             onClick={setSegmentInAtCursor}
-            className="rounded-lg bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1]"
+            className="rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08]"
             title={t.timeline.setInHint}
           >
             {t.timeline.setIn}
@@ -601,7 +602,7 @@ export function TimelinePanel({
           <button
             type="button"
             onClick={setSegmentOutAtCursor}
-            className="rounded-lg bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1]"
+            className="rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08]"
             title={t.timeline.setOutHint}
           >
             {t.timeline.setOut}
@@ -610,10 +611,10 @@ export function TimelinePanel({
           <button
             type="button"
             onClick={addSegmentAfterCursor}
-            className="inline-flex items-center gap-1 rounded-lg bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-300 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white"
             title={t.timeline.addSegmentHint}
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
             {t.timeline.addSegment.replace(/^\+\s*/, "")}
           </button>
 
@@ -623,9 +624,9 @@ export function TimelinePanel({
               disabled={!canUndo}
               onClick={onUndo}
               title={t.timeline.undoHint}
-              className="rounded-lg bg-white/[0.05] p-1.5 text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
+              className="rounded-lg bg-white/[0.04] p-2 text-zinc-300 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-30"
             >
-              <Undo2 className="h-3.5 w-3.5" />
+              <Undo2 className="h-4 w-4" strokeWidth={1.5} />
             </button>
           )}
           {onRedo && (
@@ -634,24 +635,24 @@ export function TimelinePanel({
               disabled={!canRedo}
               onClick={onRedo}
               title={t.timeline.redoHint}
-              className="rounded-lg bg-white/[0.05] p-1.5 text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30"
+              className="rounded-lg bg-white/[0.04] p-2 text-zinc-300 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-30"
             >
-              <Redo2 className="h-3.5 w-3.5" />
+              <Redo2 className="h-4 w-4" strokeWidth={1.5} />
             </button>
           )}
         </div>
 
         {/* Zoom controls */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+        <div className="flex items-center gap-2 text-xs text-zinc-400">
           <button
             type="button"
             onClick={() =>
               setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))
             }
-            className="rounded p-1 hover:bg-white/[0.07] hover:text-white"
+            className="rounded-lg p-2 transition-colors hover:bg-white/[0.08] hover:text-white"
             title="Zoom -"
           >
-            <ZoomOut className="h-3.5 w-3.5" />
+            <ZoomOut className="h-4 w-4" strokeWidth={1.5} />
           </button>
           <input
             type="range"
@@ -668,12 +669,12 @@ export function TimelinePanel({
             onClick={() =>
               setZoom((z) => Math.min(8, Number((z + 0.5).toFixed(1))))
             }
-            className="rounded p-1 hover:bg-white/[0.07] hover:text-white"
+            className="rounded-lg p-2 transition-colors hover:bg-white/[0.08] hover:text-white"
             title="Zoom +"
           >
-            <ZoomIn className="h-3.5 w-3.5" />
+            <ZoomIn className="h-4 w-4" strokeWidth={1.5} />
           </button>
-          <span className="w-7 font-mono text-[11px] text-slate-300">
+          <span className="w-8 font-mono tabular-nums text-[11px] text-zinc-300">
             {zoom}x
           </span>
         </div>
@@ -682,28 +683,28 @@ export function TimelinePanel({
 
       {/* Clickable Bookmark Chips (F8 markers) */}
       {markers.length > 0 && (
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-amber-400/90">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-zinc-400">
             {t.timeline.markersRowLabel}
           </span>
           {markers.map((m) => (
             <div
               key={m.id}
-              className="inline-flex items-center overflow-hidden rounded-lg bg-amber-500/10 text-[11px] ring-1 ring-amber-500/25"
+              className="inline-flex items-center overflow-hidden rounded-lg bg-white/[0.04] text-[11px] tabular-nums ring-1 ring-white/[0.1]"
             >
               <button
                 type="button"
                 onClick={() => onSeek(m.timestamp_sec)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 font-medium text-amber-200 hover:bg-amber-500/20"
+                className="inline-flex items-center gap-1 px-2 py-1 font-medium text-zinc-200 transition-colors hover:bg-white/[0.08]"
                 title={formatTimePrecise(m.timestamp_sec)}
               >
-                <Bookmark className="h-3 w-3 fill-amber-400 text-amber-400" />
+                <Bookmark className="h-4 w-4 fill-[var(--accent)] text-[var(--accent)]" strokeWidth={1.5} />
                 {m.label} ({formatTimePrecise(m.timestamp_sec)})
               </button>
               <button
                 type="button"
                 onClick={() => snapAroundMarker(m)}
-                className="border-l border-amber-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/25"
+                className="border-l border-white/[0.1] px-2 py-1 text-[11px] font-semibold text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white"
                 title={t.timeline.extractSubclipTitle}
               >
                 -10/+5{t.secShort}
@@ -714,7 +715,7 @@ export function TimelinePanel({
       )}
 
       {/* Horizontal Zoomable Timeline Surface with Scrubbing & Inline Segment Ranges */}
-      <div className="overflow-x-auto rounded-xl bg-[var(--bg-app)] p-2">
+      <div className="overflow-x-auto rounded-lg bg-[var(--bg-app)] p-2 ring-1 ring-white/[0.05]">
         <div
           ref={trackAreaRef}
           onPointerDown={(e) => {
@@ -725,7 +726,7 @@ export function TimelinePanel({
           className="relative cursor-pointer select-none touch-none"
         >
           {/* Time Ruler + Bookmark Pins */}
-          <div className="relative mb-1.5 h-5 border-b border-white/[0.06] text-[10px] font-mono text-slate-500">
+          <div className="relative mb-2 h-5 border-b border-white/[0.06] font-mono tabular-nums text-[11px] text-zinc-500">
             {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
               <span
                 key={frac}
@@ -760,7 +761,7 @@ export function TimelinePanel({
                   }}
                   style={{ left: `${leftPct}%` }}
                   title={`${m.label} (${formatTimePrecise(m.timestamp_sec)})`}
-                  className="absolute top-0 z-20 -translate-x-1/2 rounded bg-amber-500 px-1 py-0.5 text-[9px] font-bold text-slate-950 shadow hover:bg-amber-400"
+                  className="absolute top-0 z-20 -translate-x-1/2 rounded-lg bg-[var(--accent)] px-1 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
                 >
                   ★
                 </button>
@@ -787,10 +788,10 @@ export function TimelinePanel({
                     onSeek(timeFromClientX(e.clientX));
                   }}
                   style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                  className={`absolute inset-y-0.5 flex items-center justify-between overflow-hidden rounded-none transition ${
+                  className={`absolute inset-y-1 flex items-center justify-between overflow-hidden rounded-lg transition-colors ${
                     isSelected
-                      ? "bg-[rgb(var(--accent-rgb)/0.34)] text-white ring-1 ring-inset ring-[var(--accent-hover)]"
-                      : "bg-emerald-500/20 text-emerald-200 ring-1 ring-inset ring-emerald-400/35 hover:bg-emerald-500/30"
+                      ? "bg-[rgb(var(--accent-rgb)/0.3)] text-white ring-1 ring-inset ring-[var(--accent)]"
+                      : "bg-white/[0.08] text-zinc-200 ring-1 ring-inset ring-white/[0.16] hover:bg-white/[0.12]"
                   }`}
                 >
                   {/* Left trim drag handle */}
@@ -802,12 +803,12 @@ export function TimelinePanel({
                       dragRef.current = { type: "edge_start", idx };
                     }}
                     title={t.timeline.resizeStartHint}
-                    className="flex h-full w-2.5 shrink-0 cursor-ew-resize items-center justify-center border-r border-white/20 bg-white/10 hover:bg-[var(--accent)]"
+                    className="flex h-full w-3 shrink-0 cursor-ew-resize items-center justify-center border-r border-white/20 bg-white/10 hover:bg-[var(--accent)]"
                   >
                     <div className="h-full w-[2px] bg-white/80" />
                   </div>
 
-                  <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 px-1.5 font-mono text-[10px] font-semibold">
+                  <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2 font-mono tabular-nums text-[11px] font-semibold">
                     <span className="truncate">
                       #{idx + 1} • {formatTimePrecise(seg.start_sec)}–
                       {formatTimePrecise(seg.end_sec)} ({segDur}
@@ -822,9 +823,9 @@ export function TimelinePanel({
                           removeSegment(idx);
                         }}
                         title={t.timeline.deleteSegmentHint}
-                        className="shrink-0 rounded p-0.5 text-white/70 hover:bg-rose-500 hover:text-white"
+                        className="shrink-0 rounded-lg p-1 text-white/70 hover:bg-rose-500 hover:text-white"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                     )}
                   </div>
@@ -838,7 +839,7 @@ export function TimelinePanel({
                       dragRef.current = { type: "edge_end", idx };
                     }}
                     title={t.timeline.resizeEndHint}
-                    className="flex h-full w-2.5 shrink-0 cursor-ew-resize items-center justify-center border-l border-white/20 bg-white/10 hover:bg-[var(--accent)]"
+                    className="flex h-full w-3 shrink-0 cursor-ew-resize items-center justify-center border-l border-white/20 bg-white/10 hover:bg-[var(--accent)]"
                   >
                     <div className="h-full w-[2px] bg-white/80" />
                   </div>
@@ -867,9 +868,9 @@ export function TimelinePanel({
           {/* Playhead Scrubber */}
           <div
             style={{ left: `${playheadPct}%` }}
-            className="pointer-events-none absolute inset-y-0 z-30 w-[2px] -translate-x-1/2 bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)]"
+            className="pointer-events-none absolute inset-y-0 z-30 w-[2px] -translate-x-1/2 bg-[var(--accent)]"
           >
-            <div className="h-3 w-3 -translate-x-[5px] rounded-full bg-rose-500 ring-2 ring-white/80" />
+            <div className="h-3 w-3 -translate-x-[5px] rounded-full bg-[var(--accent)] ring-2 ring-white/80" />
           </div>
         </div>
       </div>
