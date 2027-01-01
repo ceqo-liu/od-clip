@@ -23,7 +23,7 @@ export function sliderFillStyle(
       ? Math.max(0, Math.min(100, ((value - min) / span) * 100))
       : 0;
   return {
-    background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, rgba(255, 255, 255, 0.14) ${pct}%, rgba(255, 255, 255, 0.14) 100%)`,
+    background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, rgba(255, 255, 255, 0.12) ${pct}%, rgba(255, 255, 255, 0.12) 100%)`,
   };
 }
 
@@ -45,10 +45,10 @@ export function AccentSlider({
       {(label || valueBadge !== undefined) && (
         <div className="mb-2 flex items-center justify-between gap-2">
           {label && (
-            <span className="text-xs font-medium text-slate-300">{label}</span>
+            <span className="text-xs font-medium text-zinc-300">{label}</span>
           )}
           {valueBadge !== undefined && (
-            <span className="shrink-0 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.32)]">
+            <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono tabular-nums text-[11px] font-medium text-zinc-200 ring-1 ring-white/[0.08]">
               {valueBadge}
             </span>
           )}
