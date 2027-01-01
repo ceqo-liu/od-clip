@@ -22,10 +22,8 @@ import { getTranslations, I18nProvider } from "./i18n";
 import type {
   AppLanguage,
   AppSettings,
-  AppTheme,
   CaptureTarget,
   ClipMetadata,
-  CustomThemeColors,
   DaemonStateSnapshot,
   MonitorInfo,
   RecorderEvent,
@@ -36,7 +34,6 @@ import {
   applyThemeToDocument,
   DEFAULT_UI_SETTINGS,
   loadStoredLanguage,
-  loadStoredTheme,
   saveStoredLanguage,
   saveStoredTheme,
 } from "./utils/theme";
@@ -131,26 +128,20 @@ export function App() {
 
   const [toasts, setToasts] = useState<UiToast[]>([]);
 
-  const initialStored = loadStoredTheme();
-  const [previewTheme, setPreviewTheme] = useState<AppTheme | null>(null);
-  const [previewCustomTheme, setPreviewCustomTheme] =
-    useState<CustomThemeColors | null>(null);
   const [previewUi, setPreviewUi] = useState<UiSettings | null>(null);
   const [previewLang, setPreviewLang] = useState<AppLanguage | null>(null);
 
-  const activeTheme: AppTheme =
-    previewTheme ?? settings?.theme ?? initialStored.theme;
-  const activeCustomTheme: CustomThemeColors =
-    previewCustomTheme ?? settings?.custom_theme ?? initialStored.custom;
+  // Single default theme: glass crimson_pro, regardless of saved settings.
+  const activeTheme = "crimson_pro" as const;
   const activeUi: UiSettings | undefined = previewUi ?? settings?.ui;
   const activeLanguage: AppLanguage =
     previewLang ?? settings?.language ?? loadStoredLanguage();
   const t = getTranslations(activeLanguage);
 
   useEffect(() => {
-    applyThemeToDocument(activeTheme, activeCustomTheme, activeUi);
-    saveStoredTheme(activeTheme, activeCustomTheme);
-  }, [activeTheme, activeCustomTheme, activeUi]);
+    applyThemeToDocument(activeTheme, null, activeUi);
+    saveStoredTheme(activeTheme, null);
+  }, [activeTheme, activeUi]);
 
   useEffect(() => {
     saveStoredLanguage(activeLanguage);
@@ -260,7 +251,7 @@ export function App() {
           api.getSettings(),
         ]);
         applyDaemonSnapshot(st);
-        setSettings(cfg);
+        setSettings({ ...cfg, theme: "crimson_pro" });
         if (cfg.check_updates_on_startup) {
           void api
             .checkForUpdates()
@@ -462,10 +453,8 @@ export function App() {
 
   const handleSaveSettings = useCallback(
     async (next: AppSettings) => {
-      const saved = await api.saveSettings(next);
-      setSettings(saved);
-      setPreviewTheme(null);
-      setPreviewCustomTheme(null);
+      const saved = await api.saveSettings({ ...next, theme: "crimson_pro" });
+      setSettings({ ...saved, theme: "crimson_pro" });
       setPreviewUi(null);
       setPreviewLang(null);
       const snap = await api.getDaemonState();
@@ -488,6 +477,7 @@ export function App() {
     if (!settings) return;
     const next: AppSettings = {
       ...settings,
+      theme: "crimson_pro",
       ui: { ...settings.ui, sidebar_mode: nextMode },
     };
     setSettings(next);
@@ -615,8 +605,6 @@ export function App() {
                   windows={windows}
                   onRefreshSources={refreshSources}
                   onSaveSettings={handleSaveSettings}
-                  onPreviewTheme={setPreviewTheme}
-                  onPreviewCustomTheme={setPreviewCustomTheme}
                   onPreviewUi={setPreviewUi}
                   onChangeLanguageInstant={(l) =>
                     void handleChangeLanguageInstant(l)

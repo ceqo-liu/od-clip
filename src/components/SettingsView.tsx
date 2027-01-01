@@ -2,7 +2,6 @@
 import { getVersion } from "@tauri-apps/api/app";
 import {
   Bell,
-  Check,
   CheckCircle2,
   Database,
   Download,
@@ -13,7 +12,6 @@ import {
   Monitor,
   Palette,
   RefreshCw,
-  RotateCcw,
   Trash2,
 } from "lucide-react";
 import { api } from "../api";
@@ -22,12 +20,10 @@ import type {
   ActiveAudioAppInfo,
   AppLanguage,
   AppSettings,
-  AppTheme,
   AudioDeviceInfo,
   UpdateInfo,
   CacheCleanupMode,
   CaptureTarget,
-  CustomThemeColors,
   EditorCacheStats,
   GpuVendorPreference,
   PlatformInfo,
@@ -49,13 +45,7 @@ import {
   formatBytes,
   trackDisplayName,
 } from "../utils/format";
-import {
-  DEFAULT_CUSTOM_THEME,
-  DEFAULT_UI_SETTINGS,
-  THEME_PRESETS,
-  isValidHex,
-  normalizeCustomColors,
-} from "../utils/theme";
+import { DEFAULT_UI_SETTINGS } from "../utils/theme";
 import { AccentSlider } from "./AccentSlider";
 import { CustomSelect, type SelectOption } from "./CustomSelect";
 import { InfoTooltip } from "./InfoTooltip";
@@ -88,8 +78,6 @@ interface SettingsViewProps {
   windows: WindowInfo[];
   onRefreshSources: () => Promise<void>;
   onSaveSettings: (next: AppSettings) => Promise<void>;
-  onPreviewTheme: (theme: AppTheme | null) => void;
-  onPreviewCustomTheme: (colors: CustomThemeColors | null) => void;
   onPreviewUi: (ui: UiSettings | null) => void;
   onChangeLanguageInstant: (lang: AppLanguage) => void;
   onOpenFolder: () => void;
@@ -107,8 +95,6 @@ export function SettingsView({
   windows,
   onRefreshSources,
   onSaveSettings,
-  onPreviewTheme,
-  onPreviewCustomTheme,
   onPreviewUi,
   onChangeLanguageInstant,
   onOpenFolder,
@@ -118,9 +104,6 @@ export function SettingsView({
   const [tab, setTab] = useState<SettingsTab>("capture");
   const [draft, setDraft] = useState<AppSettings>(() =>
     structuredClone(settings)
-  );
-  const [hexInputs, setHexInputs] = useState<CustomThemeColors>(() =>
-    normalizeCustomColors(settings.custom_theme)
   );
   const prevSettingsRef = useRef<AppSettings>(settings);
   const latestDraftRef = useRef<AppSettings>(draft);
@@ -185,17 +168,13 @@ export function SettingsView({
     const cloned = structuredClone(settings);
     latestDraftRef.current = cloned;
     setDraft(cloned);
-    setHexInputs(normalizeCustomColors(settings.custom_theme));
   }, [settings]);
 
-  // Restore saved theme if user exits Settings without saving a previewed theme.
   useEffect(() => {
     return () => {
-      onPreviewTheme(null);
-      onPreviewCustomTheme(null);
       onPreviewUi(null);
     };
-  }, [onPreviewCustomTheme, onPreviewTheme, onPreviewUi]);
+  }, [onPreviewUi]);
 
   const refreshCacheStats = useCallback(async () => {
     try {
@@ -428,40 +407,6 @@ export function SettingsView({
   const handleSelectLanguage = (nextLang: AppLanguage) => {
     updateImmediate((p) => ({ ...p, language: nextLang }));
     onChangeLanguageInstant(nextLang);
-  };
-
-  const handleCustomColorInput = (
-    field: keyof CustomThemeColors,
-    rawValue: string
-  ) => {
-    setHexInputs((prev) => ({ ...prev, [field]: rawValue }));
-    if (isValidHex(rawValue)) {
-      const cleanHex = rawValue.trim().toUpperCase();
-      setHexInputs((prev) => ({ ...prev, [field]: cleanHex }));
-      const nextCustom = normalizeCustomColors({
-        ...latestDraftRef.current.custom_theme,
-        [field]: cleanHex,
-      });
-      updateDebounced((p) => ({
-        ...p,
-        theme: "custom",
-        custom_theme: nextCustom,
-      }));
-      onPreviewTheme("custom");
-      onPreviewCustomTheme(nextCustom);
-    }
-  };
-
-  const handleResetCustomTheme = () => {
-    const reset = { ...DEFAULT_CUSTOM_THEME };
-    setHexInputs(reset);
-    updateImmediate((p) => ({
-      ...p,
-      theme: "custom",
-      custom_theme: reset,
-    }));
-    onPreviewTheme("custom");
-    onPreviewCustomTheme(reset);
   };
 
   const applyLiveVolumes = (
@@ -858,7 +803,6 @@ export function SettingsView({
 
   const msUnit = "ms";
   const minShortUnit = "m";
-  const customPreviewColors = normalizeCustomColors(draft.custom_theme);
   const currentUi: UiSettings = draft.ui ?? DEFAULT_UI_SETTINGS;
 
   const updateUiSetting = (patch: Partial<UiSettings>) => {
@@ -866,19 +810,6 @@ export function SettingsView({
     updateImmediate((p) => ({ ...p, ui: nextUi }));
     onPreviewUi(nextUi);
   };
-
-  const customColorFields: {
-    key: keyof CustomThemeColors;
-    label: string;
-  }[] = [
-    { key: "bg_app", label: t.settings.colorBgApp },
-    { key: "bg_sidebar", label: t.settings.colorBgSidebar },
-    { key: "bg_panel", label: t.settings.colorBgPanel },
-    { key: "border_color", label: t.settings.colorBorder },
-    { key: "accent", label: t.settings.colorAccent },
-    { key: "text_primary", label: t.settings.colorTextPrimary },
-    { key: "text_secondary", label: t.settings.colorTextSecondary },
-  ];
 
   const collapsedTrackOptions = [
     { key: "audio_game", label: trackDisplayName("audio_game", "", lang) },
@@ -1568,275 +1499,6 @@ export function SettingsView({
 
           {tab === "appearance" && (
             <>
-              {/* 8 Theme Presets + Custom Theme Gallery & Builder */}
-              <section className={sectionCls}>
-                <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    {t.settings.themeTitle}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    {t.settings.themeSubtitle}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {THEME_PRESETS.map((preset) => {
-                    const selected = draft.theme === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => {
-                          updateImmediate((p) => ({ ...p, theme: preset.id }));
-                          onPreviewCustomTheme(null);
-                          onPreviewTheme(preset.id);
-                        }}
-                        className={`group flex flex-col gap-3 rounded-lg p-3 text-left transition ${
-                          selected
-                            ? "bg-[rgb(var(--accent-rgb)/0.14)] ring-2 ring-[var(--accent)]"
-                            : "bg-white/[0.025] ring-1 ring-white/[0.07] hover:bg-white/[0.05]"
-                        }`}
-                      >
-                        <div
-                          className="relative flex h-16 w-full overflow-hidden rounded-lg ring-1 ring-white/10"
-                          style={{ backgroundColor: preset.bgApp }}
-                        >
-                          <div
-                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-2"
-                            style={{ backgroundColor: preset.bgPanel }}
-                          >
-                            <div
-                              className="h-2 w-full rounded"
-                              style={{ backgroundColor: preset.accent }}
-                            />
-                            <div className="h-1.5 w-4/5 rounded bg-white/15" />
-                            <div className="h-1.5 w-3/5 rounded bg-white/10" />
-                          </div>
-                          <div className="flex flex-1 flex-col gap-2 p-2">
-                            <div className="flex items-center justify-between">
-                              <div className="h-1.5 w-14 rounded bg-white/25" />
-                              <div
-                                className="h-2.5 w-6 rounded-full"
-                                style={{ backgroundColor: preset.accent }}
-                              />
-                            </div>
-                            <div className="grid flex-1 grid-cols-2 gap-2">
-                              <div
-                                className="rounded-lg ring-1 ring-white/10"
-                                style={{ backgroundColor: preset.bgCard }}
-                              />
-                              <div
-                                className="rounded-lg ring-1 ring-white/10"
-                                style={{ backgroundColor: preset.bgCard }}
-                              />
-                            </div>
-                          </div>
-                          {selected && (
-                            <span
-                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
-                              style={{ backgroundColor: preset.accent }}
-                            >
-                              <Check strokeWidth={1.5} className="h-4 w-4" />
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-white">
-                              {preset.name}
-                            </div>
-                            <div className="truncate text-[11px] text-zinc-400">
-                              {preset.descEn}
-                            </div>
-                          </div>
-                          <span
-                            className="h-4 w-4 shrink-0 rounded-full ring-2 ring-white/20"
-                            style={{ backgroundColor: preset.accent }}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
-
-                  {/* 9th Card: Custom Theme */}
-                  {(() => {
-                    const selected = draft.theme === "custom";
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextCustom = normalizeCustomColors(
-                            draft.custom_theme
-                          );
-                          updateImmediate((p) => ({
-                            ...p,
-                            theme: "custom",
-                            custom_theme: nextCustom,
-                          }));
-                          onPreviewTheme("custom");
-                          onPreviewCustomTheme(nextCustom);
-                        }}
-                        className={`group flex flex-col gap-3 rounded-lg p-3 text-left transition ${
-                          selected
-                            ? "bg-[rgb(var(--accent-rgb)/0.14)] ring-2 ring-[var(--accent)]"
-                            : "bg-white/[0.025] ring-1 ring-white/[0.07] hover:bg-white/[0.05]"
-                        }`}
-                      >
-                        <div
-                          className="relative flex h-16 w-full overflow-hidden rounded-lg ring-1 ring-white/10"
-                          style={{ backgroundColor: customPreviewColors.bg_app }}
-                        >
-                          <div
-                            className="flex w-12 flex-col gap-1 border-r border-white/10 p-2"
-                            style={{
-                              backgroundColor: customPreviewColors.bg_panel,
-                            }}
-                          >
-                            <div
-                              className="h-2 w-full rounded"
-                              style={{
-                                backgroundColor: customPreviewColors.accent,
-                              }}
-                            />
-                            <div className="h-1.5 w-4/5 rounded bg-white/15" />
-                            <div className="h-1.5 w-3/5 rounded bg-white/10" />
-                          </div>
-                          <div className="flex flex-1 flex-col gap-2 p-2">
-                            <div className="flex items-center justify-between">
-                              <div
-                                className="h-1.5 w-14 rounded opacity-70"
-                                style={{
-                                  backgroundColor:
-                                    customPreviewColors.text_primary,
-                                }}
-                              />
-                              <div
-                                className="h-2.5 w-6 rounded-full"
-                                style={{
-                                  backgroundColor: customPreviewColors.accent,
-                                }}
-                              />
-                            </div>
-                            <div className="grid flex-1 grid-cols-2 gap-2">
-                              <div
-                                className="rounded-lg ring-1 ring-white/10"
-                                style={{
-                                  backgroundColor: customPreviewColors.bg_panel,
-                                }}
-                              />
-                              <div
-                                className="rounded-lg ring-1 ring-white/10"
-                                style={{
-                                  backgroundColor: customPreviewColors.bg_panel,
-                                }}
-                              />
-                            </div>
-                          </div>
-                          {selected && (
-                            <span
-                              className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
-                              style={{
-                                backgroundColor: customPreviewColors.accent,
-                              }}
-                            >
-                              <Check strokeWidth={1.5} className="h-4 w-4" />
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="truncate text-xs font-semibold text-white">
-                              {t.settings.customThemeTitle}
-                            </div>
-                            <div className="truncate text-[11px] text-zinc-400">
-                              {t.settings.customThemeDesc}
-                            </div>
-                          </div>
-                          <span
-                            className="h-4 w-4 shrink-0 rounded-full ring-2 ring-white/20"
-                            style={{
-                              backgroundColor: customPreviewColors.accent,
-                            }}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })()}
-                </div>
-
-                {/* Live Custom Theme Builder */}
-                <div className="rounded-lg bg-black/25 p-4 ring-1 ring-white/[0.06]">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-xs font-semibold text-white">
-                        {t.settings.customThemeTitle}
-                      </h3>
-                      <p className="text-[11px] text-zinc-400">
-                        {t.settings.customThemeDesc}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleResetCustomTheme}
-                      className={actionChipBtn}
-                    >
-                      <RotateCcw strokeWidth={1.5} className="h-4 w-4" />
-                      {t.settings.customThemeReset}
-                    </button>
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {customColorFields.map(({ key, label }) => {
-                      const pickerVal = customPreviewColors[key];
-                      const textVal = hexInputs[key];
-                      const valid = isValidHex(textVal);
-                      return (
-                        <div
-                          key={key}
-                          className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/[0.07]"
-                        >
-                          <div className="mb-2 text-[11px] font-medium text-zinc-300">
-                            {label}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="color"
-                              value={pickerVal}
-                              onChange={(e) =>
-                                handleCustomColorInput(key, e.target.value)
-                              }
-                              aria-label={label}
-                              className="h-8 w-10 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0"
-                            />
-                            <input
-                              type="text"
-                              maxLength={7}
-                              value={textVal}
-                              onChange={(e) =>
-                                handleCustomColorInput(key, e.target.value)
-                              }
-                              onBlur={() =>
-                                setHexInputs(
-                                  normalizeCustomColors(draft.custom_theme)
-                                )
-                              }
-                              className={`min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 font-mono tabular-nums text-xs text-white ring-1 outline-none ${
-                                valid
-                                  ? "ring-white/[0.1] focus:ring-[var(--accent)]"
-                                  : "ring-rose-500/70"
-                              }`}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-              </section>
-
               <section className={sectionCls}>
                 <h2 className="text-sm font-semibold text-white">
                   {t.settings.uiCustomTitle}
