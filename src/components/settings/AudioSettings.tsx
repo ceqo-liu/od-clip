@@ -74,7 +74,7 @@ export function AudioSettings(props: AudioSettingsProps) {
             <>
               <section className={sectionCls}>
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.audioDevicesTitle}
                   </h2>
                   <button
@@ -82,14 +82,14 @@ export function AudioSettings(props: AudioSettingsProps) {
                     onClick={() => void loadAudioDevices()}
                     className={actionChipBtn}
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw strokeWidth={1.5} className="h-4 w-4" />
                     {t.settings.refreshDevices}
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.gameAudioLabel}</span>
                       <InfoTooltip text={t.settings.tips.gameAudio} />
                     </div>
@@ -120,7 +120,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                   </div>
 
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.secondaryAudioLabel}</span>
                       <InfoTooltip text={t.settings.tips.secondaryAudio} />
                     </div>
@@ -139,7 +139,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                   </div>
 
                   <div>
-                    <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                    <div className={`${labelTitleCls} flex items-center gap-2`}>
                       <span>{t.settings.micLabel}</span>
                       <InfoTooltip text={t.settings.tips.micDevice} />
                     </div>
@@ -175,18 +175,17 @@ export function AudioSettings(props: AudioSettingsProps) {
                 </div>
 
                 {/* Live Microphone Test & Level Meter */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-white/[0.025] p-3.5 ring-1 ring-white/[0.06]">
-                  <div className="flex items-center gap-2.5">
-                    <Activity
-                      className={`h-4 w-4 ${
-                        micTesting ? "text-emerald-400" : "text-slate-400"
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white/[0.025] p-4 ring-1 ring-white/[0.06]">
+                  <div className="flex items-center gap-3">
+                    <Activity strokeWidth={1.5} className={`h-4 w-4 ${
+                        micTesting ? "text-[var(--accent-hover)]" : "text-zinc-400"
                       }`}
                     />
                     <div>
                       <div className="text-xs font-semibold text-white">
                         {t.settings.micTesterTitle}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-zinc-400">
                         {t.settings.micTesterDesc}
                       </div>
                     </div>
@@ -194,14 +193,14 @@ export function AudioSettings(props: AudioSettingsProps) {
                   <div className="flex max-w-xs flex-1 items-center gap-3">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-75"
+                        className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-75"
                         style={{ width: `${micLevelPct}%` }}
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => void toggleMicTester()}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                         micTesting
                           ? "bg-rose-600 text-white hover:bg-rose-500"
                           : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
@@ -282,8 +281,8 @@ export function AudioSettings(props: AudioSettingsProps) {
 
               <section className={sectionCls}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <h2 className="text-sm font-bold text-white">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-semibold text-white">
                       {t.settings.appAudioTitle}
                     </h2>
                     <InfoTooltip text={t.settings.tips.appAudio} />
@@ -295,8 +294,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                       disabled={loadingAudioApps}
                       className={actionChipBtn}
                     >
-                      <RefreshCw
-                        className={`h-3 w-3 ${loadingAudioApps ? "animate-spin" : ""}`}
+                      <RefreshCw strokeWidth={1.5} className={`h-4 w-4 ${loadingAudioApps ? "animate-spin" : ""}`}
                       />
                       {t.settings.appAudioPickRunning}
                     </button>
@@ -324,7 +322,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                       }}
                       className={actionChipBtn}
                     >
-                      <Plus className="h-3 w-3" />
+                      <Plus strokeWidth={1.5} className="h-4 w-4" />
                       {t.settings.appAudioAddChannel}
                     </button>
                   </div>
@@ -343,25 +341,25 @@ export function AudioSettings(props: AudioSettingsProps) {
                 />
 
                 {appPickerOpen && (
-                  <div className="rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.08]">
+                  <div className="rounded-lg bg-white/[0.03] p-3 ring-1 ring-white/[0.08]">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-xs font-semibold text-zinc-300">
                         {t.settings.appAudioPickRunning}
                       </span>
                       <button
                         type="button"
                         onClick={() => setAppPickerOpen(false)}
-                        className="rounded-lg p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                        className="rounded-lg p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X strokeWidth={1.5} className="h-4 w-4" />
                       </button>
                     </div>
                     {activeAudioApps.length === 0 ? (
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-zinc-400">
                         {t.settings.appAudioNoRunning}
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {activeAudioApps.map((app) => (
                           <button
                             key={`${app.pid}-${app.exe_name}`}
@@ -391,17 +389,17 @@ export function AudioSettings(props: AudioSettingsProps) {
                               }));
                               setAppPickerOpen(false);
                             }}
-                            className="flex items-center gap-1.5 rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-xs text-slate-200 ring-1 ring-white/[0.08] transition hover:bg-white/[0.1]"
+                            className="flex items-center gap-2 rounded-lg bg-white/[0.05] px-3 py-2 text-xs text-zinc-200 ring-1 ring-white/[0.08] transition hover:bg-white/[0.1]"
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
                                 app.peak > 0.0001
-                                  ? "bg-emerald-400"
-                                  : "bg-slate-400"
+                                  ? "bg-[var(--accent)]"
+                                  : "bg-zinc-400"
                               }`}
                             />
                             <span>{app.exe_name}</span>
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[11px] text-zinc-400">
                               PID {app.pid}
                             </span>
                           </button>
@@ -412,7 +410,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                 )}
 
                 {(draft.audio.app_audio_slots ?? []).length === 0 ? (
-                  <div className="rounded-xl bg-white/[0.02] p-3.5 text-xs text-slate-400 ring-1 ring-white/[0.05]">
+                  <div className="rounded-lg bg-white/[0.02] p-4 text-xs text-zinc-400 ring-1 ring-white/[0.05]">
                     {t.settings.appAudioEmpty}
                   </div>
                 ) : (
@@ -420,7 +418,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                     {(draft.audio.app_audio_slots ?? []).map((slot, idx) => (
                       <div
                         key={slot.id || idx}
-                        className="rounded-xl bg-white/[0.025] p-3.5 ring-1 ring-white/[0.06]"
+                        className="rounded-lg bg-white/[0.025] p-4 ring-1 ring-white/[0.06]"
                       >
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
                           <div className="md:col-span-3">
@@ -442,7 +440,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                                   },
                                 }));
                               }}
-                              className="w-full rounded-xl bg-black/35 px-3 py-1.5 text-xs text-white placeholder-slate-500 ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
+                              className="w-full rounded-lg bg-black/35 px-3 py-2 text-xs text-white placeholder-zinc-500 ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
                             />
                           </div>
                           <div className="md:col-span-4">
@@ -471,7 +469,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                                   },
                                 }));
                               }}
-                              className="w-full rounded-xl bg-black/35 px-3 py-1.5 text-xs text-white placeholder-slate-500 ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
+                              className="w-full rounded-lg bg-black/35 px-3 py-2 text-xs text-white placeholder-zinc-500 ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
                             />
                           </div>
                           <div className="md:col-span-3">
@@ -513,16 +511,16 @@ export function AudioSettings(props: AudioSettingsProps) {
                                   },
                                 }));
                               }}
-                              className={`rounded-lg p-1.5 transition ${
+                              className={`rounded-lg p-2 transition ${
                                 slot.muted
                                   ? "bg-rose-500/20 text-rose-400"
-                                  : "bg-white/[0.05] text-slate-300 hover:text-white"
+                                  : "bg-white/[0.05] text-zinc-300 hover:text-white"
                               }`}
                             >
                               {slot.muted ? (
-                                <VolumeX className="h-3.5 w-3.5" />
+                                <VolumeX strokeWidth={1.5} className="h-4 w-4" />
                               ) : (
-                                <Volume2 className="h-3.5 w-3.5" />
+                                <Volume2 strokeWidth={1.5} className="h-4 w-4" />
                               )}
                             </button>
                             <button
@@ -544,8 +542,8 @@ export function AudioSettings(props: AudioSettingsProps) {
                               }}
                               className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                                 slot.enabled
-                                  ? "bg-emerald-500/20 text-emerald-300"
-                                  : "bg-white/[0.05] text-slate-400"
+                                  ? "bg-[rgb(var(--accent-rgb)/0.18)] text-[var(--accent-hover)]"
+                                  : "bg-white/[0.05] text-zinc-400"
                               }`}
                             >
                               {slot.enabled ? "ON" : "OFF"}
@@ -564,13 +562,13 @@ export function AudioSettings(props: AudioSettingsProps) {
                                   },
                                 }));
                               }}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-400"
+                              className="rounded-lg p-2 text-zinc-400 transition hover:bg-rose-500/20 hover:text-rose-400"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
-                        <div className="mt-2.5">
+                        <div className="mt-3">
                           <ToggleSwitch
                             checked={slot.exclude_from_mix === true}
                             onChange={(next) => {
@@ -600,10 +598,10 @@ export function AudioSettings(props: AudioSettingsProps) {
 
               <section className={sectionCls}>
                 <div>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.collapsedTracksTitle}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-zinc-400">
                     {t.settings.collapsedTracksDesc}
                   </p>
                 </div>
@@ -641,14 +639,14 @@ export function AudioSettings(props: AudioSettingsProps) {
 
               <section className={sectionCls}>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--accent-rgb)/0.14)] text-[var(--accent-hover)]">
-                    <Mic className="h-4 w-4" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-300 ring-1 ring-white/[0.06]">
+                    <Mic strokeWidth={1.5} className="h-4 w-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-white">
+                    <h2 className="text-sm font-semibold text-white">
                       {t.settings.micProcessingTitle}
                     </h2>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       {t.settings.micProcessingDesc}
                     </p>
                   </div>
@@ -705,7 +703,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                 <div className="border-t border-white/[0.06] pt-4">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div>
-                      <div className={`${labelTitleCls} flex items-center gap-1.5`}>
+                      <div className={`${labelTitleCls} flex items-center gap-2`}>
                         <span>{t.settings.micActivationMode}</span>
                         <InfoTooltip text={t.settings.tips.micActivation} />
                       </div>
@@ -748,7 +746,7 @@ export function AudioSettings(props: AudioSettingsProps) {
 
                     {draft.audio.mic_activation_mode.mode !== "always_on" && (
                       <>
-                        <label className="block text-xs text-slate-300">
+                        <label className="block text-xs text-zinc-300">
                           {t.settings.pttKeyLabel}
                           <input
                             type="text"
@@ -877,7 +875,7 @@ export function AudioSettings(props: AudioSettingsProps) {
                       hint={t.settings.softLimiterHint}
                     />
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       <ToggleSwitch
                         checked={draft.audio.mic_noise_gate_db !== null}
                         onChange={(en) => {
