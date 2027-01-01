@@ -119,10 +119,10 @@ function LazyClipThumb({
           alt={alt}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          className="h-full w-full object-cover"
         />
       ) : (
-        <div className="h-full w-full bg-gradient-to-br from-slate-900 via-slate-950 to-black" />
+        <div className="h-full w-full bg-neutral-900" />
       )}
     </div>
   );
@@ -711,13 +711,13 @@ export function LibraryView({
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-[var(--bg-app)]">
       {/* Header & Filter Bar */}
-      <div className="border-b border-white/[0.06] bg-[var(--bg-panel)] px-6 py-4">
+      <div className="border-b border-white/[0.06] bg-neutral-950 px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
               {t.library.title}
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="mt-1 font-mono text-[11px] tabular-nums text-neutral-500">
               {t.library.stats(clips.length, filteredClips.length)}
             </p>
           </div>
@@ -727,9 +727,9 @@ export function LibraryView({
               type="button"
               onClick={onOpenFolder}
               title={t.library.openFolderHint}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-neutral-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-[rgb(var(--accent-rgb)/0.7)]"
             >
-              <FolderOpen className="h-3.5 w-3.5 text-amber-400" />
+              <FolderOpen strokeWidth={1.5} className="h-4 w-4 text-neutral-400" />
               {t.library.openFolder}
             </button>
             <button
@@ -737,10 +737,10 @@ export function LibraryView({
               onClick={() => void onRefresh()}
               disabled={loading}
               title={t.library.refreshHint}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-neutral-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-[rgb(var(--accent-rgb)/0.7)] disabled:opacity-50"
             >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              <RefreshCw strokeWidth={1.5}
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
               />
               {t.library.refresh}
             </button>
@@ -748,8 +748,8 @@ export function LibraryView({
         </div>
 
         {/* Filter Controls */}
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl bg-white/[0.04] p-1">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl bg-white/[0.04] p-1 ring-1 ring-white/[0.06]">
             {(
               [
                 ["all", t.library.tabAll],
@@ -763,10 +763,10 @@ export function LibraryView({
                 key={tabId}
                 type="button"
                 onClick={() => setKindTab(tabId)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(var(--accent-rgb)/0.7)] ${
                   kindTab === tabId
-                    ? "bg-[var(--accent)] text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-100"
                 }`}
               >
                 {label}
@@ -775,18 +775,18 @@ export function LibraryView({
           </div>
 
           <div className="relative min-w-[200px] max-w-xs flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.library.searchPlaceholder}
-              className="w-full rounded-xl bg-white/[0.04] py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 ring-1 ring-white/[0.06] outline-none transition focus:bg-white/[0.06] focus:ring-[rgb(var(--accent-rgb)/0.6)]"
+              className="w-full rounded-lg bg-white/[0.04] py-2 pl-8 pr-3 text-xs text-neutral-100 placeholder-neutral-500 ring-1 ring-white/[0.06] outline-none transition-colors focus:bg-white/[0.06] focus:ring-[rgb(var(--accent-rgb)/0.7)]"
             />
           </div>
 
-          <div className="flex items-center rounded-xl bg-white/[0.04] ring-1 ring-white/[0.06]">
-            <Gamepad2 className="ml-2.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <div className="flex items-center rounded-lg bg-white/[0.04] ring-1 ring-white/[0.06]">
+            <Gamepad2 strokeWidth={1.5} className="ml-3 h-4 w-4 shrink-0 text-neutral-400" />
             <CustomSelect
               variant="embedded"
               value={gameFilter}
@@ -806,19 +806,19 @@ export function LibraryView({
           />
 
           <div
-            className="ml-auto inline-flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-white/[0.06]"
+            className="ml-auto inline-flex items-center gap-1 rounded-xl bg-white/[0.04] p-1 ring-1 ring-white/[0.06]"
             title={t.library.columnsLabel}
           >
-            <LayoutGrid className="mx-1.5 h-3.5 w-3.5 text-slate-400" />
+            <LayoutGrid strokeWidth={1.5} className="mx-2 h-4 w-4 text-neutral-400" />
             {(["auto", 2, 3, 4, 5, 6] as GridColumnsChoice[]).map((col) => (
               <button
                 key={String(col)}
                 type="button"
                 onClick={() => handleChangeGridColumns(col)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-lg px-2 py-1 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgb(var(--accent-rgb)/0.7)] ${
                   gridColumns === col
-                    ? "bg-[var(--accent)] text-white shadow-sm"
-                    : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+                    ? "bg-white/[0.1] text-white"
+                    : "text-neutral-400 hover:bg-white/[0.05] hover:text-neutral-100"
                 }`}
               >
                 {col === "auto" ? t.library.columnsAuto : col}
@@ -847,31 +847,31 @@ export function LibraryView({
             onNotify={onNotify}
           />
         ) : filteredClips.length === 0 ? (
-          <div className="flex h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.02] p-8 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.05]">
-              <Film className="h-6 w-6 text-[var(--accent-hover)]" />
+          <div className="flex h-80 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02] p-8 text-center">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.04] ring-1 ring-white/[0.06]">
+              <Film strokeWidth={1.5} className="h-4 w-4 text-neutral-400" />
             </div>
-            <div className="text-sm font-bold text-white">
+            <div className="text-sm font-semibold text-neutral-50">
               {t.library.emptyTitle}
             </div>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-400">
+            <p className="mt-1 max-w-md text-xs leading-relaxed text-neutral-400">
               {t.library.emptyDesc}
             </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={onSelectMonitorOne}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-[var(--accent-hover)]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[rgb(var(--accent-rgb)/0.85)]"
               >
-                <Monitor className="h-3.5 w-3.5" />
+                <Monitor strokeWidth={1.5} className="h-4 w-4" />
                 {t.library.enableScreenCapture}
               </button>
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/[0.06] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.1] hover:text-white"
+                className="inline-flex items-center gap-2 rounded-lg bg-white/[0.06] px-4 py-2 text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
-                <Settings className="h-3.5 w-3.5" />
+                <Settings strokeWidth={1.5} className="h-4 w-4" />
                 {t.library.goSettings}
               </button>
             </div>
@@ -880,7 +880,7 @@ export function LibraryView({
           <>
           <div
             className={`grid grid-cols-1 ${
-              gridColumns === 6 ? "gap-3" : "gap-5"
+              gridColumns === 6 ? "gap-3" : "gap-4"
             } ${
               gridColumns === 2
                 ? "sm:grid-cols-2"
@@ -900,13 +900,13 @@ export function LibraryView({
                 return (
                   <div
                     key={`day-${row.key}`}
-                    className="sticky top-0 z-10 col-span-full -mx-2 flex items-center gap-3 bg-[var(--bg-app)] px-2 py-2 shadow-[0_10px_18px_-10px_var(--bg-app)]"
+                    className="sticky top-0 z-10 col-span-full -mx-2 flex items-center gap-3 bg-[var(--bg-app)] px-2 py-2"
                   >
-                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-300">
+                    <span className="text-xs font-medium text-neutral-300">
                       {row.label}
                     </span>
-                    <span className="h-px min-w-6 flex-1 bg-gradient-to-r from-white/15 via-white/[0.06] to-transparent" />
-                    <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-slate-400 ring-1 ring-white/[0.05]">
+                    <span className="h-px min-w-6 flex-1 bg-white/[0.06]" />
+                    <span className="font-mono text-[11px] tabular-nums text-neutral-500">
                       {row.count}
                     </span>
                   </div>
@@ -961,7 +961,7 @@ export function LibraryView({
                       confirmDelete: false,
                     });
                   }}
-                  className="clip-card-perf group flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-card,rgba(255,255,255,0.03))] ring-1 ring-[var(--border-subtle,rgba(255,255,255,0.06))] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:ring-[rgb(var(--accent-rgb)/0.55)] active:translate-y-0"
+                  className="clip-card-perf group flex flex-col overflow-hidden rounded-xl bg-neutral-900 ring-1 ring-white/[0.06] transition-colors duration-150 hover:ring-white/[0.14]"
                 >
                   {/* Large 16:9 Thumbnail & Live Hover Video Preview */}
                   <div
@@ -978,8 +978,8 @@ export function LibraryView({
                         observe={observeThumb}
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-black">
-                        <Film className="h-8 w-8 text-slate-600" />
+                      <div className="flex h-full w-full items-center justify-center bg-neutral-900">
+                        <Film strokeWidth={1.5} className="h-4 w-4 text-neutral-600" />
                       </div>
                     )}
 
@@ -1001,30 +1001,30 @@ export function LibraryView({
                     )}
 
                     {/* Top-left Status Badges */}
-                    <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+                    <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1">
                       {clip.kind === "session" && (
-                        <span className="rounded-md bg-violet-600/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                        <span className="rounded-lg bg-black/80 px-2 py-1 text-[11px] font-medium text-neutral-100">
                           {t.library.sessionBadge}
                         </span>
                       )}
                       {clip.favorite && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/95 px-2 py-0.5 text-[10px] font-bold text-slate-950">
-                          <Star className="h-2.5 w-2.5 fill-current" />
+                        <span className="inline-flex items-center rounded-lg bg-black/80 px-2 py-1 text-amber-300">
+                          <Star strokeWidth={1.5} className="h-4 w-4 fill-current" />
                         </span>
                       )}
                       {clip.is_edited && (
                         <span
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-500/95 px-2 py-0.5 text-[10px] font-bold text-slate-950"
+                          className="inline-flex items-center rounded-lg bg-black/80 px-2 py-1 text-neutral-100"
                           title={t.library.editedHint}
                         >
-                          <Scissors className="h-2.5 w-2.5" />
+                          <Scissors strokeWidth={1.5} className="h-4 w-4" />
                         </span>
                       )}
                     </div>
 
                     {clip.markers.length > 0 && (
-                      <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1 rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-                        <Bookmark className="h-2.5 w-2.5 fill-current" />
+                      <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1 rounded-lg bg-black/80 px-2 py-1 font-mono text-[11px] tabular-nums text-neutral-100">
+                        <Bookmark strokeWidth={1.5} className="h-4 w-4 fill-current" />
                         {clip.markers.length}
                       </div>
                     )}
@@ -1032,19 +1032,19 @@ export function LibraryView({
                     {/* Hover Floating Quick Actions Bar */}
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className={`absolute bottom-9 flex translate-y-1 items-center justify-center opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 ${
-                        isDenseGrid ? "inset-x-2 gap-1" : "inset-x-3 gap-1.5"
+                      className={`absolute bottom-12 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 ${
+                        isDenseGrid ? "inset-x-2 gap-1" : "inset-x-3 gap-2"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => handleOpenEditor(clip)}
                         title={t.library.editBtn}
-                        className={`inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] ${
+                        className={`inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] py-2 text-xs font-medium text-white transition-colors hover:bg-[rgb(var(--accent-rgb)/0.85)] ${
                           isDenseGrid ? "px-2" : "px-3"
                         }`}
                       >
-                        <Play className="h-3 w-3 fill-current" />
+                        <Play strokeWidth={1.5} className="h-4 w-4 fill-current" />
                         {!isDenseGrid && t.library.editBtn}
                       </button>
 
@@ -1052,18 +1052,18 @@ export function LibraryView({
                         type="button"
                         onClick={() => void handleCopyForDiscord(clip)}
                         title={t.library.copyHint}
-                        className={`inline-flex items-center gap-1 rounded-xl py-1.5 text-xs font-semibold transition-colors ${
-                          isDenseGrid ? "px-2" : "px-2.5"
+                        className={`inline-flex items-center gap-2 rounded-lg py-2 text-xs font-medium transition-colors ${
+                          isDenseGrid ? "px-2" : "px-3"
                         } ${
                           isCopied
-                            ? "bg-emerald-600 text-white"
-                            : "bg-black/80 text-slate-100 hover:bg-emerald-600 hover:text-white"
+                            ? "bg-[var(--accent)] text-white"
+                            : "bg-black/80 text-neutral-100 hover:bg-neutral-800 hover:text-white"
                         }`}
                       >
                         {isCopied ? (
-                          <Check className="h-3.5 w-3.5" />
+                          <Check strokeWidth={1.5} className="h-4 w-4" />
                         ) : (
-                          <ClipboardCopy className="h-3.5 w-3.5" />
+                          <ClipboardCopy strokeWidth={1.5} className="h-4 w-4" />
                         )}
                         {!isDenseGrid && t.library.copyCtrlV}
                       </button>
@@ -1074,14 +1074,14 @@ export function LibraryView({
                         title={
                           clip.favorite ? t.library.favRemove : t.library.favAdd
                         }
-                        className={`rounded-xl p-1.5 transition-colors ${
+                        className={`rounded-lg p-2 transition-colors ${
                           clip.favorite
-                            ? "bg-amber-500 text-slate-950"
-                            : "bg-black/80 text-slate-200 hover:bg-amber-500 hover:text-slate-950"
+                            ? "bg-amber-400 text-neutral-950"
+                            : "bg-black/80 text-neutral-200 hover:text-amber-300"
                         }`}
                       >
-                        <Star
-                          className={`h-3.5 w-3.5 ${
+                        <Star strokeWidth={1.5}
+                          className={`h-4 w-4 ${
                             clip.favorite ? "fill-current" : ""
                           }`}
                         />
@@ -1089,15 +1089,15 @@ export function LibraryView({
                     </div>
 
                     {/* Bottom overlay stats + Duration pill */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2.5 pt-8 text-[11px] font-medium text-slate-200">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-3 text-[11px] text-neutral-200">
                       {showCardSpecs ? (
-                        <span className="truncate text-[10px] text-slate-300/90">
+                        <span className="min-w-0 truncate rounded-lg bg-black/80 px-2 py-1 font-mono text-[11px] tabular-nums text-neutral-300">
                           {clip.width}x{clip.height} • {clip.fps} fps
                         </span>
                       ) : (
                         <span />
                       )}
-                      <span className="rounded-md bg-black/80 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white ring-1 ring-white/10">
+                      <span className="shrink-0 rounded-lg bg-black/80 px-2 py-1 font-mono text-[11px] font-medium tabular-nums text-white">
                         {formatDuration(clip.duration_sec)}
                       </span>
                     </div>
@@ -1106,12 +1106,12 @@ export function LibraryView({
                   {/* Clean Metadata Footer */}
                   <div
                     className={`flex items-center justify-between gap-2 py-3 ${
-                      isDenseGrid ? "px-2.5" : "px-3.5"
+                      isDenseGrid ? "px-3" : "px-4"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       {isRenaming ? (
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <input
                             type="text"
                             autoFocus
@@ -1124,29 +1124,29 @@ export function LibraryView({
                                 setRenamingPath(null);
                               }
                             }}
-                            className="min-w-0 flex-1 rounded-lg bg-black/60 px-2 py-1 text-xs font-semibold text-white ring-1 ring-[var(--accent)] outline-none"
+                            className="min-w-0 flex-1 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-white ring-1 ring-[rgb(var(--accent-rgb)/0.7)] outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => void handleSubmitRename(clip)}
-                            className="rounded-lg bg-emerald-600 p-1 text-white hover:bg-emerald-500"
+                            className="rounded-lg bg-[var(--accent)] p-2 text-white transition-colors hover:bg-[rgb(var(--accent-rgb)/0.85)]"
                             title={t.library.saveName}
                           >
-                            <Check className="h-3.5 w-3.5" />
+                            <Check strokeWidth={1.5} className="h-4 w-4" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setRenamingPath(null)}
-                            className="rounded-lg bg-white/[0.08] p-1 text-slate-300 hover:text-white"
+                            className="rounded-lg bg-white/[0.06] p-2 text-neutral-400 transition-colors hover:bg-white/[0.1] hover:text-white"
                             title={t.library.cancel}
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X strokeWidth={1.5} className="h-4 w-4" />
                           </button>
                         </div>
                       ) : (
                         <h3
                           onClick={() => handleOpenEditor(clip)}
-                          className="cursor-pointer truncate text-sm font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent-hover)]"
+                          className="cursor-pointer truncate text-sm font-semibold text-[var(--text-primary)]"
                           title={localizeClipTitle(clip.title, lang)}
                         >
                           {localizeClipTitle(clip.title, lang)}
@@ -1154,22 +1154,22 @@ export function LibraryView({
                       )}
 
                       {isCompactGrid ? (
-                        <div className="mt-1 space-y-0.5 text-[11px] text-[var(--text-secondary,rgb(148,163,184))]">
+                        <div className="mt-1 space-y-1 text-[11px] text-neutral-500">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="min-w-0 truncate font-medium text-[var(--accent-hover)]">
+                            <span className="min-w-0 truncate font-medium text-neutral-300">
                               {localizeGameName(clip.game_name, lang)}
                             </span>
-                            <span className="shrink-0 font-mono text-[10px] opacity-80">
+                            <span className="shrink-0 font-mono text-[11px] tabular-nums">
                               {formatBytesCompact(clip.file_size_bytes, lang)}
                             </span>
                           </div>
-                          <div className="truncate text-[10px] opacity-75">
+                          <div className="truncate text-[11px] tabular-nums">
                             {formatDateCompact(clip.created_at)}
                           </div>
                         </div>
                       ) : (
-                        <div className="mt-1 flex items-center gap-1.5 truncate text-[11px] text-[var(--text-secondary,rgb(148,163,184))]">
-                          <span className="truncate font-medium text-[var(--accent-hover)]">
+                        <div className="mt-1 flex items-center gap-2 truncate text-[11px] text-neutral-500">
+                          <span className="truncate font-medium text-neutral-300">
                             {localizeGameName(clip.game_name, lang)}
                           </span>
                           <span className="shrink-0">•</span>
@@ -1177,7 +1177,7 @@ export function LibraryView({
                             {formatDate(clip.created_at, lang)}
                           </span>
                           <span className="shrink-0">•</span>
-                          <span className="shrink-0 font-mono opacity-80">
+                          <span className="shrink-0 font-mono tabular-nums">
                             {formatBytes(clip.file_size_bytes, lang)}
                           </span>
                         </div>
@@ -1185,7 +1185,7 @@ export function LibraryView({
                     </div>
 
                     {/* Subtle rename / delete controls on hover */}
-                    <div className="flex shrink-0 items-center gap-1 opacity-60 transition group-hover:opacity-100">
+                    <div className="flex shrink-0 items-center gap-1 opacity-60 transition-opacity group-hover:opacity-100">
                       <button
                         type="button"
                         onClick={() => {
@@ -1193,12 +1193,12 @@ export function LibraryView({
                           setRenameValue(clip.title);
                         }}
                         title={t.library.renameTitle}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
+                        className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-white/[0.06] hover:text-neutral-100"
                       >
                         {isRenaming ? (
-                          <Edit3 className="h-3.5 w-3.5 text-[var(--accent-hover)]" />
+                          <Edit3 strokeWidth={1.5} className="h-4 w-4 text-[var(--accent)]" />
                         ) : (
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil strokeWidth={1.5} className="h-4 w-4" />
                         )}
                       </button>
 
@@ -1206,7 +1206,7 @@ export function LibraryView({
                         <button
                           type="button"
                           onClick={() => void handleDelete(clip)}
-                          className="rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-500"
+                          className="rounded-lg bg-rose-600 px-3 py-2 text-[11px] font-medium text-white transition-colors hover:bg-rose-500"
                         >
                           {t.library.deleteConfirmBtn}
                         </button>
@@ -1215,9 +1215,9 @@ export function LibraryView({
                           type="button"
                           onClick={() => setConfirmDeletePath(clip.file_path)}
                           title={t.library.deleteBtn}
-                          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-400"
+                          className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 strokeWidth={1.5} className="h-4 w-4" />
                         </button>
                       )}
                     </div>
@@ -1238,14 +1238,14 @@ export function LibraryView({
         ref={scrollbarTrackRef}
         onClick={handleScrollbarTrackClick}
         style={{ width: "var(--scrollbar-width)" }}
-        className="absolute inset-y-2 right-1 z-20 rounded-full border border-black/35 bg-black/30 opacity-0 ring-1 ring-white/20 backdrop-blur-[2px] transition-opacity duration-200 hover:bg-black/40 hover:ring-white/30"
+        className="absolute inset-y-2 right-1 z-20 rounded-full border border-white/[0.06] bg-black/40 opacity-0 transition-opacity duration-150 hover:bg-black/60"
         aria-hidden="true"
       >
         <div
           ref={scrollbarThumbRef}
           onPointerDown={handleScrollbarPointerDown}
           onClick={(e) => e.stopPropagation()}
-          className="absolute inset-x-0 top-0 h-14 cursor-grab rounded-full bg-[var(--accent)] bg-gradient-to-b from-white/30 via-transparent to-black/25 shadow-[0_0_0_1px_rgba(0,0,0,0.55),0_0_0_2px_rgba(255,255,255,0.24),0_0_14px_var(--accent-soft)] will-change-transform transition-[background-color,box-shadow] hover:bg-[var(--accent-hover)] active:cursor-grabbing"
+          className="absolute inset-x-0 top-0 h-14 cursor-grab rounded-full bg-[var(--accent)] transition-colors hover:bg-[rgb(var(--accent-rgb)/0.85)] active:cursor-grabbing"
         />
       </div>
       </div>
@@ -1261,9 +1261,9 @@ export function LibraryView({
           style={{
             left: contextMenu.x,
             top: contextMenu.y,
-            backgroundColor: "var(--bg-card, #131826)",
+            backgroundColor: "#171717",
           }}
-          className="ikoch-menu-in fixed z-50 w-56 overflow-hidden rounded-xl border border-white/[0.09] bg-[#131826] p-1.5 ring-1 ring-white/15 shadow-2xl"
+          className="ikoch-menu-in fixed z-50 w-56 overflow-hidden rounded-xl border border-white/[0.08] p-2 shadow-xl shadow-black/40"
         >
           <button
             type="button"
@@ -1272,9 +1272,9 @@ export function LibraryView({
               setContextMenu(null);
               handleOpenEditor(c);
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/[0.08]"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.06]"
           >
-            <Play className="h-3.5 w-3.5 text-[var(--accent-hover)]" />
+            <Play strokeWidth={1.5} className="h-4 w-4 shrink-0 text-neutral-400" />
             {t.library.ctxOpenEditor}
           </button>
 
@@ -1285,9 +1285,9 @@ export function LibraryView({
               setContextMenu(null);
               void handleCopyForDiscord(c);
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/[0.08]"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.06]"
           >
-            <ClipboardCopy className="h-3.5 w-3.5 text-emerald-400" />
+            <ClipboardCopy strokeWidth={1.5} className="h-4 w-4 shrink-0 text-neutral-400" />
             {t.library.ctxCopyFile}
           </button>
 
@@ -1298,9 +1298,9 @@ export function LibraryView({
               setContextMenu(null);
               void handleRevealInExplorer(c);
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/[0.08]"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.06]"
           >
-            <FolderSearch className="h-3.5 w-3.5 text-amber-400" />
+            <FolderSearch strokeWidth={1.5} className="h-4 w-4 shrink-0 text-neutral-400" />
             {t.library.ctxRevealInFolder}
           </button>
 
@@ -1311,10 +1311,10 @@ export function LibraryView({
               setContextMenu(null);
               void handleToggleFavorite(c);
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/[0.08]"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.06]"
           >
-            <Star
-              className={`h-3.5 w-3.5 ${
+            <Star strokeWidth={1.5}
+              className={`h-4 w-4 ${
                 contextMenu.clip.favorite
                   ? "fill-amber-400 text-amber-400"
                   : "text-amber-400"
@@ -1333,9 +1333,9 @@ export function LibraryView({
               setRenamingPath(c.file_path);
               setRenameValue(c.title);
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-100 transition hover:bg-white/[0.08]"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-neutral-200 transition-colors hover:bg-white/[0.06]"
           >
-            <Pencil className="h-3.5 w-3.5 text-slate-300" />
+            <Pencil strokeWidth={1.5} className="h-4 w-4 shrink-0 text-neutral-400" />
             {t.library.ctxRename}
           </button>
 
@@ -1345,9 +1345,9 @@ export function LibraryView({
             <button
               type="button"
               onClick={() => void handleDelete(contextMenu.clip)}
-              className="flex w-full items-center gap-2.5 rounded-lg bg-rose-600/90 px-2.5 py-2 text-left text-xs font-bold text-white transition hover:bg-rose-500"
+              className="flex w-full items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 text-left text-xs font-medium text-white transition-colors hover:bg-rose-500"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 strokeWidth={1.5} className="h-4 w-4" />
               {t.library.ctxDeleteConfirm}
             </button>
           ) : (
@@ -1358,9 +1358,9 @@ export function LibraryView({
                   prev ? { ...prev, confirmDelete: true } : prev
                 )
               }
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-300 transition-colors hover:bg-rose-500/15 hover:text-rose-200"
             >
-              <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+              <Trash2 strokeWidth={1.5} className="h-4 w-4 text-rose-400" />
               {t.library.ctxDelete}
             </button>
           )}
