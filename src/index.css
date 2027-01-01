@@ -41,14 +41,16 @@
 }
 
 [data-theme="crimson_pro"] {
-  /* Glassmorphism: translucent dark glass over Windows acrylic.
-     App layer ~87% opaque; panels are white-tinted glass. */
-  --bg-app: rgba(18, 18, 20, 0.87);
-  --bg-sidebar: rgba(255, 255, 255, 0.04);
-  --bg-panel: rgba(255, 255, 255, 0.05);
-  --bg-card: rgba(255, 255, 255, 0.06);
-  --bg-elevated: rgba(255, 255, 255, 0.09);
-  --border-subtle: rgba(255, 255, 255, 0.12);
+  /* Glassmorphism: mostly transparent dark glass over Windows acrylic;
+     desktop stays clearly visible, blurred. Only ONE layer carries
+     --bg-app (html/body/#root/main are transparent below), otherwise
+     stacked rgba layers add up to near-opaque black. */
+  --bg-app: rgba(16, 16, 18, 0.38);
+  --bg-sidebar: rgba(255, 255, 255, 0.07);
+  --bg-panel: rgba(255, 255, 255, 0.06);
+  --bg-card: rgba(255, 255, 255, 0.08);
+  --bg-elevated: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.14);
   /* Crimson only where needed: active bar, recording dot, small badge. */
   --accent: #e11d48;
   --accent-hover: #f43f5e;
@@ -193,8 +195,20 @@
 [data-theme="crimson_pro"] aside,
 [data-theme="crimson_pro"] header,
 [data-theme="crimson_pro"] section {
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2) !important;
+}
+
+/* Single tint layer only: html/body/#root and <main> must not stack
+   --bg-app on top of the app container, or transparency is lost. */
+html[data-theme="crimson_pro"],
+html[data-theme="crimson_pro"] body,
+html[data-theme="crimson_pro"] #root {
+  background-color: transparent;
+}
+[data-theme="crimson_pro"] main,
+[data-theme="crimson_pro"] main .ikoch-view-enter > div {
+  background-color: transparent !important;
 }
 
 [data-theme="crimson_pro"] button.bg-\[var\(--accent\)\] {
