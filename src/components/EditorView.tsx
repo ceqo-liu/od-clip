@@ -58,7 +58,6 @@ import {
   trackDisplayName,
   trackKindKey,
 } from "../utils/format";
-import { trackTheme } from "../utils/trackTheme";
 import { sliderFillStyle } from "./AccentSlider";
 import { TimelinePanel } from "./TimelinePanel";
 import { InputOverlay } from "./InputOverlay";
@@ -1253,19 +1252,19 @@ export function EditorView({
   if (!clip) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-        <Film className="mb-3 h-12 w-12 text-slate-600" />
-        <h2 className="text-base font-bold text-white">
+        <Film className="mb-3 h-8 w-8 text-zinc-500" strokeWidth={1.5} />
+        <h2 className="text-base font-semibold text-white">
           {t.editor.emptyTitle}
         </h2>
-        <p className="mt-1 max-w-sm text-xs text-slate-400">
+        <p className="mt-1 max-w-sm text-xs text-zinc-400">
           {t.editor.emptyDesc}
         </p>
         <button
           type="button"
           onClick={onBackToLibrary}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           {t.editor.goToLibrary}
         </button>
       </div>
@@ -1613,21 +1612,21 @@ export function EditorView({
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
             {t.editor.backToLibrary}
           </button>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="truncate text-sm font-bold text-white">
+              <h2 className="truncate text-sm font-semibold text-white">
                 {localizeClipTitle(clip.title, lang)}
               </h2>
-              <span className="shrink-0 rounded-md bg-[rgb(var(--accent-rgb)/0.16)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-hover)]">
+              <span className="shrink-0 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.35)]">
                 {localizeGameName(clip.game_name, lang)}
               </span>
             </div>
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-[11px] tabular-nums text-zinc-400">
               {clip.width}x{clip.height} • {clip.fps} fps •{" "}
               {formatBytes(clip.file_size_bytes, lang)} •{" "}
               {stemsReady
@@ -1644,14 +1643,14 @@ export function EditorView({
       {/* Main Split Workspace */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Cinema Player + Sleek Timeline Column */}
-        <div className="flex flex-1 min-w-0 flex-col gap-2.5 overflow-hidden p-3">
+        <div className="flex flex-1 min-w-0 flex-col gap-2 overflow-hidden p-3">
           {/* Borderless Cinema Player Wrapper + Single Unified Bottom HUD Bar */}
           <div
             ref={playerWrapperRef}
             className={`group relative flex min-h-0 flex-1 flex-col overflow-hidden bg-black ${
               isFullscreen
                 ? "h-screen w-screen rounded-none"
-                : "rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.65)] ring-1 ring-white/[0.06]"
+                : "rounded-xl ring-1 ring-white/[0.08]"
             }`}
           >
             <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black [container-type:inline-size]">
@@ -1875,10 +1874,10 @@ export function EditorView({
             {/* Unified YouTube/Medal Bottom Control Bar */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`z-20 shrink-0 px-3.5 pb-2.5 pt-2 ${
+              className={`z-20 shrink-0 px-4 pb-2 pt-2 ${
                 isFullscreen
-                  ? "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8"
-                  : "border-t border-white/[0.06] bg-[var(--bg-panel)]/95 backdrop-blur-md"
+                  ? "absolute inset-x-0 bottom-0 bg-black/85 pt-4"
+                  : "border-t border-white/[0.06] bg-[var(--bg-panel)]/95"
               }`}
             >
               {/* Scrubber bar */}
@@ -1899,29 +1898,29 @@ export function EditorView({
 
               <div className="flex items-center justify-between gap-2">
                 {/* Transport & Time */}
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => void togglePlay()}
                     title={t.editor.playPauseHint}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white shadow-sm transition hover:bg-[var(--accent-hover)]"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
                   >
                     {isPlaying ? (
-                      <Pause className="h-4 w-4 fill-current" />
+                      <Pause className="h-4 w-4 fill-current" strokeWidth={1.5} />
                     ) : (
-                      <Play className="ml-0.5 h-4 w-4 fill-current" />
+                      <Play className="ml-0.5 h-4 w-4 fill-current" strokeWidth={1.5} />
                     )}
                   </button>
 
-                  <div className="font-mono text-xs text-slate-200">
+                  <div className="font-mono tabular-nums text-xs text-zinc-200">
                     {formatTimePrecise(currentTime)}
-                    <span className="text-slate-500">
+                    <span className="text-zinc-500">
                       {" "}
                       / {formatTimePrecise(durationSec)}
                     </span>
                   </div>
 
-                  <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <span className="rounded-lg bg-white/[0.06] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-200 ring-1 ring-white/[0.08]">
                     {t.editor.keptDuration(totalKeptDurationSec.toFixed(1))}
                   </span>
                 </div>
@@ -1938,10 +1937,10 @@ export function EditorView({
                           setPlaybackSpeed(spd);
                         }
                       }}
-                      className={`rounded-md px-1.5 py-1 font-mono text-[11px] font-semibold transition ${
+                      className={`rounded-lg px-2 py-1 font-mono tabular-nums text-[11px] font-semibold transition-colors ${
                         playbackSpeed === spd
-                          ? "bg-[var(--accent)] text-white"
-                          : "bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-white"
+                          ? "bg-[rgb(var(--accent-rgb)/0.16)] text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.45)]"
+                          : "bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.06] hover:bg-white/[0.08] hover:text-white"
                       }`}
                     >
                       {spd}x
@@ -1956,12 +1955,12 @@ export function EditorView({
                         ? t.editor.fullscreenExit
                         : t.editor.fullscreenEnter
                     }
-                    className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.06] text-slate-200 transition hover:bg-[var(--accent)] hover:text-white"
+                    className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.04] text-zinc-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.1] hover:text-white"
                   >
                     {isFullscreen ? (
-                      <Minimize2 className="h-4 w-4" />
+                      <Minimize2 className="h-4 w-4" strokeWidth={1.5} />
                     ) : (
-                      <Maximize2 className="h-4 w-4" />
+                      <Maximize2 className="h-4 w-4" strokeWidth={1.5} />
                     )}
                   </button>
                 </div>
@@ -1970,7 +1969,7 @@ export function EditorView({
           </div>
 
           {/* Icon toolbar */}
-          <div className="flex shrink-0 items-center gap-0.5 rounded-xl bg-black/40 px-2 py-1.5 ring-1 ring-white/[0.06]">
+          <div className="flex shrink-0 items-center gap-1 rounded-lg bg-white/[0.03] px-2 py-1 ring-1 ring-white/[0.06]">
             {(
               [
                 { icon: Undo2, title: t.timeline.undoHint, onClick: handleUndo, disabled: undoStack.length === 0 },
@@ -1989,9 +1988,9 @@ export function EditorView({
                 aria-label={title}
                 disabled={disabled}
                 onClick={onClick}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-300 transition hover:bg-white/[0.1] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-300"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-300"
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4" strokeWidth={1.5} />
               </button>
             ))}
           </div>
@@ -2025,51 +2024,51 @@ export function EditorView({
         </div>
 
         {/* Compact 2-Tab Right Sidebar (~292px) */}
-        <aside className="flex w-[292px] shrink-0 flex-col gap-3 overflow-hidden border-l border-white/[0.06] bg-[var(--bg-panel)] p-3.5">
+        <aside className="flex w-[292px] shrink-0 flex-col gap-3 overflow-hidden border-l border-white/[0.06] bg-[var(--bg-panel)] p-3">
           {/* Busy Progress Card */}
           {busyTask && (
-            <div className="shrink-0 rounded-xl bg-[rgb(var(--accent-rgb)/0.15)] p-3 ring-1 ring-[rgb(var(--accent-rgb)/0.35)]">
+            <div className="shrink-0 rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.08]">
               <div className="flex items-center justify-between text-xs font-semibold text-white">
                 <span className="flex items-center gap-2 truncate">
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent-hover)]" />
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent-hover)]" strokeWidth={1.5} />
                   <span className="truncate">{busyTask}</span>
                 </span>
-                <span className="shrink-0 font-mono text-[11px] text-[var(--accent-hover)]">
+                <span className="shrink-0 font-mono tabular-nums text-[11px] text-[var(--accent-hover)]">
                   {busyElapsedSec.toFixed(1)}
                   {t.secShort}
                 </span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/40">
-                <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-hover)]" />
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-black/40">
+                <div className="h-full w-2/3 rounded-full bg-[var(--accent)]" />
               </div>
             </div>
           )}
 
           {/* Last Exported Result Actions */}
           {lastOutputPath && (
-            <div className="shrink-0 rounded-xl bg-emerald-500/10 p-3 ring-1 ring-emerald-500/25">
-              <div className="text-xs font-bold text-emerald-300">
+            <div className="shrink-0 rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.08]">
+              <div className="text-xs font-semibold text-zinc-100">
                 {t.editor.fileReady}
               </div>
               <div
-                className="mt-0.5 truncate font-mono text-[11px] text-slate-300"
+                className="mt-1 truncate font-mono tabular-nums text-[11px] text-zinc-300"
                 title={lastOutputPath}
               >
                 {lastOutputPath}
               </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleCopyPathForDiscord(lastOutputPath)}
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-500"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-white/[0.08] px-3 py-2 text-[11px] font-semibold text-zinc-100 ring-1 ring-white/[0.1] transition-colors hover:bg-white/[0.12]"
                 >
-                  <ClipboardCopy className="h-3.5 w-3.5" />
+                  <ClipboardCopy className="h-4 w-4" strokeWidth={1.5} />
                   {t.library.copyCtrlV}
                 </button>
                 <button
                   type="button"
                   onClick={onOpenFolder}
-                  className="rounded-lg bg-white/[0.06] px-2.5 py-1.5 text-[11px] text-slate-200 hover:bg-white/[0.12]"
+                  className="rounded-lg bg-white/[0.04] px-3 py-2 text-[11px] text-zinc-200 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08]"
                 >
                   {t.editor.folderBtn}
                 </button>
@@ -2078,7 +2077,7 @@ export function EditorView({
           )}
 
           {/* Category tabs: Trim / Mixer / Overlay / Effects */}
-          <div className="flex shrink-0 gap-1 rounded-xl bg-white/[0.03] p-1 ring-1 ring-white/[0.06]">
+          <div className="flex shrink-0 gap-1 border-b border-white/[0.08]">
             {(
               [
                 ["trim", t.editor.tabTrim],
@@ -2091,10 +2090,10 @@ export function EditorView({
                 key={key}
                 type="button"
                 onClick={() => setRightTab(key)}
-                className={`flex-1 rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                className={`-mb-px flex-1 rounded-t-lg border-b-2 px-2 py-2 text-[11px] font-semibold transition-colors ${
                   rightTab === key
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                    ? "border-[var(--accent)] bg-white/[0.06] text-[var(--accent-hover)]"
+                    : "border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-100"
                 }`}
               >
                 {label}
@@ -2105,8 +2104,8 @@ export function EditorView({
           {rightTab === "trim" && (
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
             {/* Trim */}
-            <div className="space-y-2.5 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="space-y-2 rounded-xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
+              <div className="text-xs font-semibold text-zinc-200">
                 {t.editor.trimAndSubclip}
               </div>
 
@@ -2121,14 +2120,14 @@ export function EditorView({
                     setTrimLimitInput(e.target.value);
                   }}
                   placeholder="10"
-                  className="w-20 rounded-lg bg-black/40 px-2.5 py-1 text-xs text-white ring-1 ring-white/[0.08]"
+                  className="w-20 rounded-lg bg-white/[0.04] px-3 py-2 text-xs tabular-nums text-white outline-none ring-1 ring-white/[0.08] focus:ring-[var(--accent)]"
                 />
-                <span className="text-[11px] leading-tight text-slate-400">
+                <span className="text-[11px] leading-tight text-zinc-400">
                   {t.editor.trimWeightLimitLabel}
                 </span>
               </div>
 
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 {(["10", "50"] as const).map((preset) => (
                   <button
                     key={preset}
@@ -2137,10 +2136,10 @@ export function EditorView({
                       trimLimitTouchedRef.current = true;
                       setTrimLimitInput(preset);
                     }}
-                    className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition ${
+                    className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
                       trimLimitMb === Number(preset)
-                        ? "bg-emerald-600 text-white"
-                        : "bg-white/[0.05] text-slate-400 hover:text-white"
+                        ? "bg-[rgb(var(--accent-rgb)/0.16)] text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.45)]"
+                        : "bg-white/[0.04] text-zinc-400 ring-1 ring-white/[0.06] hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >
                     {preset === "10"
@@ -2151,10 +2150,10 @@ export function EditorView({
               </div>
 
               {trimLimitMb && trimExportEstimate && (
-                <div className="rounded-lg bg-white/[0.04] px-2.5 py-1.5 text-[10px] leading-snug text-slate-400">
+                <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-[11px] tabular-nums leading-snug text-zinc-400 ring-1 ring-white/[0.06]">
                   {`≈ ${formatBytes(trimExportEstimate.estimated_bytes, lang)} · ${trimExportEstimate.width}×${trimExportEstimate.height}`}
                   {trimExportEstimate.downscaled && (
-                    <div className="mt-0.5 text-amber-300/80">
+                    <div className="mt-1 text-zinc-300">
                       {t.editor.autoDownscaleNote(
                         `${trimExportEstimate.width}×${trimExportEstimate.height}`
                       )}
@@ -2166,9 +2165,9 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => void handleCopyPathForDiscord(clip.file_path)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/[0.05] py-1.5 text-[11px] font-medium text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/[0.04] py-2 text-[11px] font-medium text-zinc-300 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white"
               >
-                <ClipboardCopy className="h-3.5 w-3.5" />
+                <ClipboardCopy className="h-4 w-4" strokeWidth={1.5} />
                 {t.editor.copySourceCtrlV}
               </button>
             </div>
@@ -2209,15 +2208,15 @@ export function EditorView({
 
           {/* Mixer: scrollable track list */}
           {rightTab === "mixer" && (
-          <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.06]">
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
+          <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white/[0.03] ring-1 ring-white/[0.06]">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
               <div className="flex min-w-0 items-center gap-2">
-                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <SlidersHorizontal className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.5} />
+                <span className="text-xs font-semibold text-zinc-200">
                   {t.editor.mixer}
                 </span>
                 {trackMix.length > 0 && (
-                  <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-400">
+                  <span className="rounded-lg bg-white/[0.06] px-2 py-1 font-mono tabular-nums text-[11px] font-semibold text-zinc-400 ring-1 ring-white/[0.06]">
                     {trackMix.length}
                   </span>
                 )}
@@ -2227,18 +2226,18 @@ export function EditorView({
                   type="button"
                   onClick={resetMixerToAudioSettings}
                   title={t.editor.resetMixerAllHint}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/[0.05] px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:bg-white/[0.12] hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/[0.04] px-2 py-1 text-[11px] font-semibold text-zinc-300 ring-1 ring-white/[0.06] transition-colors hover:bg-white/[0.08] hover:text-white"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
                   {t.editor.resetMixer}
                 </button>
               )}
             </div>
 
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2.5">
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
               {trackMix.length === 0 ? (
-                <div className="flex h-full min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-xl bg-white/[0.02] p-3 text-center text-[11px] text-slate-500">
-                  <Volume2 className="h-4 w-4 text-slate-500" />
+                <div className="flex h-full min-h-[80px] flex-col items-center justify-center gap-2 rounded-lg bg-white/[0.02] p-3 text-center text-[11px] text-zinc-500">
+                  <Volume2 className="h-4 w-4 text-zinc-500" strokeWidth={1.5} />
                   {t.editor.mixerSubtitle}
                 </div>
               ) : (
@@ -2253,7 +2252,6 @@ export function EditorView({
                     track.volume,
                     track.muted
                   );
-                  const theme = trackTheme(idx);
                   const setTrack = (patch: Partial<TrackMixState>) =>
                     setTrackMix((prev) =>
                       prev.map((tr) =>
@@ -2276,7 +2274,7 @@ export function EditorView({
                       title={`${fullName} · #${idx + 1}: ${
                         track.muted ? t.editor.mutedShort : `${pct}%`
                       }. ${t.editor.resetMixerHint}`}
-                      className={`relative overflow-hidden rounded-xl p-2 ring-1 transition-colors ${
+                      className={`relative overflow-hidden rounded-lg p-2 ring-1 transition-colors ${
                         track.muted
                           ? "bg-rose-500/[0.07] ring-rose-500/20"
                           : isHovered
@@ -2285,16 +2283,16 @@ export function EditorView({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-1.5">
+                        <div className="flex min-w-0 items-center gap-2">
                           <span
-                            className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold ring-1 ${theme.badge} ${
+                            className={`shrink-0 rounded-lg bg-white/[0.06] px-2 py-1 font-mono tabular-nums text-[11px] font-semibold text-zinc-300 ring-1 ring-white/[0.1] ${
                               track.muted ? "opacity-65" : ""
                             }`}
                           >
                             #{idx + 1}
                           </span>
                           <span
-                            className="truncate text-[11px] font-semibold text-slate-200"
+                            className="truncate text-[11px] font-semibold text-zinc-200"
                             title={`${fullName} (#${idx + 1})`}
                           >
                             {fullName}
@@ -2309,10 +2307,10 @@ export function EditorView({
                               : t.editor.muteHint
                           }
                           aria-pressed={track.muted}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold transition ${
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold transition-colors ${
                             track.muted
                               ? "bg-rose-500/25 text-rose-200 ring-1 ring-rose-400/40"
-                              : "bg-white/[0.06] text-slate-300 hover:bg-white/[0.12] hover:text-white"
+                              : "bg-white/[0.06] text-zinc-300 hover:bg-white/[0.12] hover:text-white"
                           }`}
                         >
                           M
@@ -2351,19 +2349,19 @@ export function EditorView({
                           className="ikoch-slider mixer-slider min-w-0 flex-1"
                         />
                         <span
-                          className={`w-9 shrink-0 text-right font-mono text-[10px] font-semibold ${
+                          className={`w-9 shrink-0 text-right font-mono tabular-nums text-[11px] font-semibold ${
                             track.muted
                               ? "text-rose-300"
                               : isBoost
-                                ? "text-amber-300"
-                                : "text-slate-300"
+                                ? "text-[var(--accent-hover)]"
+                                : "text-zinc-300"
                           }`}
                         >
                           {track.muted ? t.editor.mutedShort : `${pct}%`}
                         </span>
                       </div>
                       <div
-                        className={`absolute bottom-0 left-0 h-[2px] transition-all duration-75 ${theme.meter}`}
+                        className="absolute bottom-0 left-0 h-[2px] bg-[var(--accent)] transition-[width] duration-75"
                         style={{ width: `${meterPct}%` }}
                       />
                     </div>
@@ -2382,9 +2380,9 @@ export function EditorView({
               onClick={() =>
                 setSaveChoiceModal(trimLimitMb ? "trimLimit" : "trim")
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600/90 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] py-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-40"
             >
-              <Scissors className="h-3.5 w-3.5" />
+              <Scissors className="h-4 w-4" strokeWidth={1.5} />
               {trimLimitMb
                 ? t.editor.trimLimitBtn(`${trimLimitMb}`)
                 : t.editor.trimLosslessBtn}
@@ -2397,20 +2395,20 @@ export function EditorView({
       {saveChoiceModal && (
         <div
           onClick={() => setSaveChoiceModal(null)}
-          className="ikoch-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="ikoch-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="ikoch-modal-card w-full max-w-md rounded-2xl border border-white/[0.08] bg-[var(--bg-panel)] p-5 shadow-2xl"
+            className="ikoch-modal-card w-full max-w-md rounded-xl border border-white/[0.08] bg-[var(--bg-panel)] p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-semibold text-white">
                   {saveChoiceModal === "trimLimit"
                     ? t.editor.discordSaveChoiceTitle
                     : t.editor.saveChoiceTitle}
                 </h3>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-zinc-400">
                   {saveChoiceModal === "trimLimit"
                     ? `${t.editor.discordSaveChoiceDesc} ${t.editor.discordTrimNote}`
                     : t.editor.saveChoiceDesc}
@@ -2419,13 +2417,13 @@ export function EditorView({
               <button
                 type="button"
                 onClick={() => setSaveChoiceModal(null)}
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-white/[0.08] hover:text-white"
+                className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-4 space-y-2">
               <button
                 type="button"
                 onClick={() => {
@@ -2440,14 +2438,14 @@ export function EditorView({
                     void handleAdvancedExport({ replaceOriginal: true });
                   }
                 }}
-                className="flex w-full items-start gap-3 rounded-xl bg-amber-500/15 p-3 text-left ring-1 ring-amber-400/35 transition hover:bg-amber-500/25"
+                className="flex w-full items-start gap-3 rounded-lg bg-rose-500/[0.08] p-3 text-left ring-1 ring-rose-500/25 transition-colors hover:bg-rose-500/[0.14]"
               >
-                <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <RefreshCw className="mt-1 h-4 w-4 shrink-0 text-rose-300" strokeWidth={1.5} />
                 <div>
-                  <div className="text-xs font-bold text-amber-200">
+                  <div className="text-xs font-semibold text-rose-200">
                     {t.editor.replaceOriginalBtn}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-300">
+                  <div className="mt-1 text-[11px] text-zinc-300">
                     {t.editor.replaceOriginalDesc}
                   </div>
                 </div>
@@ -2467,14 +2465,14 @@ export function EditorView({
                     void handleAdvancedExport({ replaceOriginal: false });
                   }
                 }}
-                className="flex w-full items-start gap-3 rounded-xl bg-[rgb(var(--accent-rgb)/0.15)] p-3 text-left ring-1 ring-[rgb(var(--accent-rgb)/0.35)] transition hover:bg-[rgb(var(--accent-rgb)/0.25)]"
+                className="flex w-full items-start gap-3 rounded-lg bg-[rgb(var(--accent-rgb)/0.12)] p-3 text-left ring-1 ring-[rgb(var(--accent-rgb)/0.4)] transition-colors hover:bg-[rgb(var(--accent-rgb)/0.18)]"
               >
-                <Film className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-hover)]" />
+                <Film className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-hover)]" strokeWidth={1.5} />
                 <div>
-                  <div className="text-xs font-bold text-white">
+                  <div className="text-xs font-semibold text-white">
                     {t.editor.saveAsNewBtn}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-300">
+                  <div className="mt-1 text-[11px] text-zinc-300">
                     {t.editor.saveAsNewDesc}
                   </div>
                 </div>
@@ -2494,14 +2492,14 @@ export function EditorView({
                     void handleAdvancedExport({ copyNextToOriginal: true });
                   }
                 }}
-                className="flex w-full items-start gap-3 rounded-xl bg-white/[0.05] p-3 text-left ring-1 ring-white/[0.1] transition hover:bg-white/[0.1]"
+                className="flex w-full items-start gap-3 rounded-lg bg-white/[0.04] p-3 text-left ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.08]"
               >
-                <Copy className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                <Copy className="mt-1 h-4 w-4 shrink-0 text-zinc-300" strokeWidth={1.5} />
                 <div>
-                  <div className="text-xs font-bold text-white">
+                  <div className="text-xs font-semibold text-white">
                     {t.editor.saveCopyBtn}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-300">
+                  <div className="mt-1 text-[11px] text-zinc-300">
                     {t.editor.saveCopyDesc}
                   </div>
                 </div>
