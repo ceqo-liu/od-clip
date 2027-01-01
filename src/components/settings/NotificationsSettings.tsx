@@ -52,7 +52,7 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
   return (
             <>
               <section className={sectionCls}>
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-semibold text-white">
                   {t.settings.overlayAndSoundTitle}
                 </h2>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -89,7 +89,7 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <AccentSlider
                     label={t.settings.masterNotifVolume}
                     valueBadge={`${Math.round(
@@ -133,7 +133,7 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
               </section>
 
               <section className={sectionCls}>
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-semibold text-white">
                   {t.settings.videoOverlayTitle}
                 </h2>
                 <ToggleSwitch
@@ -180,13 +180,13 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
               </section>
 
               <section className={sectionCls}>
-                <div className="flex items-center gap-1.5">
-                  <h2 className="text-sm font-bold text-white">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-white">
                     {t.settings.eventSoundsTitle}
                   </h2>
                   <InfoTooltip text={t.settings.tips.soundEvents} />
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {(
                     [
                       ["clip_saved", t.settings.evClipSaved],
@@ -204,13 +204,13 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                     return (
                       <div
                         key={kind}
-                        className="rounded-xl bg-white/[0.025] p-3 ring-1 ring-white/[0.06]"
+                        className="rounded-lg bg-white/[0.025] p-3 ring-1 ring-white/[0.06]"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <span className="text-xs font-semibold text-white">
                             {label}
                           </span>
-                          <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-3">
                             <CustomSelect
                               value={entry.source.kind}
                               options={soundKindOptions}
@@ -250,7 +250,7 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                             )}
 
                             {entry.source.kind === "custom_file" && (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 <input
                                   type="text"
                                   value={entry.source.value}
@@ -265,7 +265,7 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                                     }));
                                   }}
                                   placeholder="C:\Sounds\notify.wav"
-                                  className="w-44 rounded-xl bg-black/35 px-2.5 py-1.5 font-mono text-xs text-white ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
+                                  className="w-44 rounded-lg bg-black/35 px-3 py-2 font-mono tabular-nums text-xs text-white ring-1 ring-white/[0.08] outline-none focus:ring-[var(--accent)]"
                                 />
                                 <button
                                   type="button"
@@ -287,14 +287,13 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                                   }}
                                   className={actionChipBtn}
                                 >
-                                  <FolderOpen className="h-3.5 w-3.5" />
+                                  <FolderOpen strokeWidth={1.5} className="h-4 w-4" />
                                   {t.settings.browseSoundFileBtn}
                                 </button>
                               </div>
                             )}
 
-                            <AccentSlider
-                              className="w-32"
+                            <AccentSlider className="w-32"
                               min={0}
                               max={1}
                               step={0.05}
@@ -311,9 +310,9 @@ export function NotificationsSettings(props: NotificationsSettingsProps) {
                             <button
                               type="button"
                               onClick={() => void handleTestSound(kind)}
-                              className="inline-flex items-center gap-1 rounded-xl bg-[rgb(var(--accent-rgb)/0.2)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-hover)] transition hover:bg-[var(--accent)] hover:text-white"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[rgb(var(--accent-rgb)/0.16)] px-3 py-2 text-xs font-medium text-[var(--accent-hover)] ring-1 ring-[rgb(var(--accent-rgb)/0.32)] transition-colors hover:bg-[var(--accent)] hover:text-white"
                             >
-                              <Volume2 className="h-3.5 w-3.5" />
+                              <Volume2 strokeWidth={1.5} className="h-4 w-4" />
                               {t.settings.testSoundBtn}
                             </button>
                           </div>
